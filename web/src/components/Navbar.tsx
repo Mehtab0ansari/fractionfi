@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ConnectButton, darkTheme, useActiveAccount } from "thirdweb/react";
 import { thirdwebClient, ACTIVE_CHAIN, wallets } from "@/lib/thirdweb";
 import { getWalletPoints } from "@/lib/fraction-store";
+import { fetchOnChainBalances } from "@/lib/contracts";
 import {
   Navbar as ResizableNav,
   NavBody,
@@ -41,6 +42,11 @@ export function Navbar({ ptsOverride }: { ptsOverride?: number }) {
 
   useEffect(() => {
     setPts(getWalletPoints(account?.address));
+    if (account?.address) {
+      fetchOnChainBalances(account.address)
+        .then((b) => setPts(b.fract))
+        .catch(() => {});
+    }
   }, [account?.address, ptsOverride]);
 
   return (

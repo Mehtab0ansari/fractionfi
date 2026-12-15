@@ -1,4 +1,4 @@
-import { getContract } from "thirdweb";
+import { getContract, readContract } from "thirdweb";
 import { thirdwebClient, ACTIVE_CHAIN } from "@/lib/thirdweb";
 
 export const USDC_ADDRESS =
@@ -25,3 +25,25 @@ export const protocolContract = getContract({
   chain: ACTIVE_CHAIN,
   address: PROTOCOL_ADDRESS,
 });
+
+export async function fetchOnChainBalances(address: string): Promise<{
+  usdc: number;
+  fract: number;
+}> {
+  const [rawUsdc, rawFract] = await Promise.all([
+    readContract({
+      contract: usdcContract,
+      method: "function balanceOf(address owner) view returns (uint256)",
+      params: [address],
+    }),
+    readContract({
+      contract: fractContract,
+      method: "function balanceOf(address owner) view returns (uint256)",
+      params: [address],
+    }),
+  ]);
+  return {
+    usdc: Number(rawUsdc) / 1_000_000,
+    fract: Number(rawFract / BigInt("1000000000000000000")),
+  };
+}

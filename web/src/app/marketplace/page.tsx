@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useActiveAccount, useSendTransaction } from "thirdweb/react";
 import { prepareContractCall } from "thirdweb";
-import { usdcContract, protocolContract, PROTOCOL_ADDRESS } from "@/lib/contracts";
+import { usdcContract, protocolContract, PROTOCOL_ADDRESS, fetchOnChainBalances } from "@/lib/contracts";
 import { Navbar } from "@/components/Navbar";
 import { AuthGate } from "@/components/AuthGate";
 import { HalftoneFlowBg } from "@/components/HalftoneFlowBg";
@@ -55,6 +55,14 @@ export default function MarketplacePage() {
   useEffect(() => {
     setPts(getWalletPoints(account?.address));
     setUsdc(getWalletUsdc(account?.address));
+    if (account?.address) {
+      fetchOnChainBalances(account.address)
+        .then((b) => {
+          setPts(b.fract);
+          setUsdc(b.usdc);
+        })
+        .catch(() => {});
+    }
   }, [account?.address]);
 
   const countries = ["All", ...Array.from(new Set(venues.map((v) => v.country)))];
