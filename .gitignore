@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+dist/
+cache/
+artifacts/
+typechain-types/
+.env
+.env.*
+!.env.example
+wallet.env
+wallet.env.txt
+*.pem
+*.key
