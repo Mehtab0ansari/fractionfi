@@ -4,9 +4,15 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "fractionfi — Back Places. Unlock Perks.",
+  title: "fractionfi — Own Tokenized RWA",
   description:
-  "Back boutique villas, hotels, cafes, and wellness clubs. Zero KYC. Zero paperwork.",
+    "Back your favorite villas, hotels, restaurants, and experiences. Unlock stays, dining, and rewards.",
+  openGraph: {
+    title: "fractionfi — Own Tokenized RWA",
+    description:
+      "Back your favorite villas, hotels, restaurants, and experiences. Unlock stays, dining, and rewards.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

@@ -5,6 +5,7 @@ export interface Venue {
   category: "Hotels" | "Airbnbs" | "Restaurants" | "Experiences";
   country: string;
   city: string;
+  address?: string;
   perk: string;
   bookingCostUnit: number; // 1 FRACT or 1 USDC per night
   distributionBps: number; // e.g. 2000 = 20%

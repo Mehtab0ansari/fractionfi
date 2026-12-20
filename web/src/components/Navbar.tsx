@@ -18,7 +18,7 @@ import {
 
 const NAV_ITEMS = [
   { name: "Home", link: "/" },
-  { name: "Loyalty Passes", link: "/protocol" },
+  { name: "Loyalty Passes", link: "/loyalty-passes" },
   { name: "Marketplace", link: "/marketplace" },
   { name: "Admin", link: "/admin" },
 ];

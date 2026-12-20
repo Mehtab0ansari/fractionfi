@@ -85,7 +85,8 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
         boxShadow: visible
           ? "0 12px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(201, 138, 75, 0.3)"
           : "0 0 0 1px rgba(39, 39, 42, 0.55)",
-        width: visible ? "760px" : "100%",
+        width: visible ? "960px" : "100%",
+        maxWidth: "calc(100vw - 2rem)",
         y: visible ? 6 : 0,
       }}
       transition={{
@@ -94,7 +95,7 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
         damping: 32,
       }}
       className={cn(
-        "relative z-[60] mx-auto hidden max-w-6xl flex-row items-center justify-between rounded-full bg-[#0A0A0C]/75 px-5 py-2.5 lg:flex",
+        "relative z-[60] mx-auto hidden max-w-6xl flex-row items-center justify-between overflow-hidden rounded-full bg-[#0A0A0C]/75 px-5 py-2.5 lg:flex",
         visible && "bg-[#0A0A0C]/92",
         className,
       )}
@@ -218,7 +219,7 @@ export const MobileNavToggle = ({
 export const NavbarLogo = () => {
   return (
     <a
-      href="#hero-track"
+      href="/"
       className="relative z-20 flex shrink-0 items-center px-2 py-1 text-lg font-extrabold tracking-tight text-[#F4F4F0]"
     >
       fraction<span className="text-[#C98A4B]">fi</span>

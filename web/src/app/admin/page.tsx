@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useActiveAccount, useSendTransaction } from "thirdweb/react";
 import { prepareContractCall } from "thirdweb";
 import { usdcContract, fractContract, protocolContract } from "@/lib/contracts";
@@ -9,12 +9,9 @@ import { AuthGate } from "@/components/AuthGate";
 import {
   Venue,
   Booking,
-  Manufacturer,
   getVenues,
   saveVenues,
   getBookings,
-  getManufacturers,
-  saveManufacturers,
   getWalletPoints,
   setWalletPoints,
   getWalletUsdc,
@@ -22,7 +19,29 @@ import {
   getAllPassHolders,
 } from "@/lib/fraction-store";
 
-const ADMIN_PASSCODE = "FRACTION-ADMIN-2026";
+function resizeImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Canvas unavailable"));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function AdminPage() {
   const account = useActiveAccount();
@@ -33,7 +52,8 @@ export default function AdminPage() {
 
   const [venues, setVenues] = useState<Venue[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [mfgs, setMfgs] = useState<Manufacturer[]>([]);
+  const [editingVenue, setEditingVenue] = useState<Venue | null>(null);
+  const [editMsg, setEditMsg] = useState("");
 
   // Token Grant State
   const [targetWallet, setTargetWallet] = useState("");
@@ -46,6 +66,7 @@ export default function AdminPage() {
   const [vCat, setVCat] = useState<Venue["category"]>("Hotels");
   const [vCountry, setVCountry] = useState("");
   const [vCity, setVCity] = useState("");
+  const [vAddress, setVAddress] = useState("");
   const [vPerk, setVPerk] = useState("");
   const [vImg, setVImg] = useState(
     "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80"
@@ -59,7 +80,6 @@ export default function AdminPage() {
   useEffect(() => {
     setVenues(getVenues());
     setBookings(getBookings());
-    setMfgs(getManufacturers());
     if (typeof window !== "undefined" && sessionStorage.getItem("fraction_admin_ok") === "1") {
       setAdminUnlocked(true);
     }
@@ -71,14 +91,30 @@ export default function AdminPage() {
     }
   }, [account?.address, targetWallet]);
 
-  function handleAdminUnlock(e: FormEvent) {
+  async function handleAdminUnlock(e: FormEvent) {
     e.preventDefault();
-    if (passInput.trim() === ADMIN_PASSCODE) {
-      sessionStorage.setItem("fraction_admin_ok", "1");
-      setAdminUnlocked(true);
-      setAuthErr("");
-    } else {
-      setAuthErr("Invalid admin security key.");
+    const key = passInput.trim();
+    if (!key) {
+      setAuthErr("Enter admin key.");
+      return;
+    }
+    try {
+      const res = await fetch("/api/admin/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (res.ok && data.ok) {
+        sessionStorage.setItem("fraction_admin_ok", "1");
+        setAdminUnlocked(true);
+        setPassInput("");
+        setAuthErr("");
+      } else {
+        setAuthErr(data.error || "Invalid admin security key.");
+      }
+    } catch {
+      setAuthErr("Unable to verify admin key. Try again.");
     }
   }
 
@@ -130,6 +166,7 @@ export default function AdminPage() {
       category: vCat,
       country: vCountry,
       city: vCity,
+      address: vAddress.trim() || undefined,
       perk: vPerk,
       bookingCostUnit: Math.max(0.1, Number(vCostPts) || 1),
       distributionBps: Math.max(0, Math.min(10000, Math.round((Number(vDistPct) || 20) * 100))),
@@ -148,6 +185,7 @@ export default function AdminPage() {
     setVName("");
     setVCountry("");
     setVCity("");
+    setVAddress("");
     setVPerk("");
     setVenueMsg(`Launched "${newVenue.name}" with ${newVenue.maxSupply} Loyalty Passes!`);
   }
@@ -214,18 +252,39 @@ export default function AdminPage() {
     saveVenues(next);
   }
 
-  function toggleMfg(id: string) {
-    const next = mfgs.map((m) =>
-      m.id === id
-        ? { ...m, status: (m.status === "Approved" ? "Pending" : "Approved") as Manufacturer["status"] }
-        : m
-    );
-    setMfgs(next);
-    saveManufacturers(next);
+  async function handleSaveEditedVenue(e: FormEvent) {
+    e.preventDefault();
+    if (!editingVenue) return;
+    const next = venues.map((v) => (v.id === editingVenue.id ? editingVenue : v));
+    setVenues(next);
+    saveVenues(next);
+    try {
+      setEditMsg("Syncing supply & pool % on Base Sepolia...");
+      await sendTx(
+        prepareContractCall({
+          contract: protocolContract,
+          method:
+            "function setVenue(uint256 venueId, bool active, uint256 maxSupply, uint16 distributionBps)",
+          params: [
+            BigInt(editingVenue.onChainId),
+            editingVenue.status === "Active",
+            BigInt(Math.max(1, editingVenue.maxSupply)),
+            editingVenue.distributionBps,
+          ],
+        })
+      );
+      setEditMsg("Venue updated locally and on-chain.");
+      setTimeout(() => {
+        setEditingVenue(null);
+        setEditMsg("");
+      }, 900);
+    } catch {
+      setEditMsg("Saved locally. Connect admin wallet to sync on-chain.");
+    }
   }
 
   return (
-    <AuthGate title="CTO & PROTOCOL ADMIN" subtitle="Sign in to continue.">
+    <AuthGate title="PROTOCOL ADMIN" subtitle="Sign in to continue.">
       <div className="min-h-screen bg-[#0A0A0C] text-[#F4F4F0]">
         <Navbar />
         <main className="mx-auto max-w-7xl px-6 pb-16 pt-28">
@@ -246,7 +305,8 @@ export default function AdminPage() {
                     required
                     value={passInput}
                     onChange={(e) => setPassInput(e.target.value)}
-                    placeholder="Enter admin key (FRACTION-ADMIN-2026)"
+                    placeholder="Enter admin key"
+                    autoComplete="off"
                     className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3.5 py-2.5 text-sm text-[#F4F4F0] outline-none focus:border-[#C98A4B]"
                   />
                 </div>
@@ -264,7 +324,7 @@ export default function AdminPage() {
               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <div className="font-mono text-xs uppercase tracking-widest text-[#C98A4B]">
-                    CTO &amp; Protocol Operations · Verified
+                    Protocol Operations · Verified
                   </div>
                   <h1 className="mt-2 text-4xl font-extrabold uppercase sm:text-5xl">
                     PROTOCOL &amp; DISTRIBUTION ADMIN
@@ -396,19 +456,46 @@ export default function AdminPage() {
                     />
                   </div>
                   <input
+                    value={vAddress}
+                    onChange={(e) => setVAddress(e.target.value)}
+                    placeholder="Specific Location / Street Address (shown on booking page)"
+                    className="w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm"
+                  />
+                  <input
                     required
                     value={vPerk}
                     onChange={(e) => setVPerk(e.target.value)}
                     placeholder="Member Perks & Description"
                     className="w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm"
                   />
-                  <input
-                    required
-                    value={vImg}
-                    onChange={(e) => setVImg(e.target.value)}
-                    placeholder="Cover Image URL"
-                    className="w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm"
-                  />
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <input
+                      required
+                      value={vImg}
+                      onChange={(e) => setVImg(e.target.value)}
+                      placeholder="Cover Image URL"
+                      className="flex-1 rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm"
+                    />
+                    <label className="cursor-pointer whitespace-nowrap rounded-lg border border-[#C98A4B]/60 bg-[#0A0A0C] px-3.5 py-2 text-center font-mono text-xs font-bold uppercase text-[#EBD2B4] transition hover:bg-[#C98A4B] hover:text-[#0A0A0C]">
+                      Upload Photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={async (e: ChangeEvent<HTMLInputElement>) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const dataUrl = await resizeImageToDataUrl(file);
+                            setVImg(dataUrl);
+                            setVenueMsg(`Uploaded "${file.name}".`);
+                          } catch {
+                            setVenueMsg("Could not process image file.");
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                   <div className="grid grid-cols-4 gap-2">
                     <input
                       type="number"
@@ -508,7 +595,17 @@ export default function AdminPage() {
                             />{" "}
                             <span className="font-mono text-xs text-[#A1A1AA]">%</span>
                           </td>
-                          <td className="flex gap-2 p-3.5">
+                          <td className="flex flex-wrap gap-2 p-3.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingVenue({ ...v });
+                                setEditMsg("");
+                              }}
+                              className="rounded border border-[#C98A4B]/60 px-3 py-1 font-mono text-xs text-[#EBD2B4] hover:bg-[#C98A4B] hover:text-[#0A0A0C]"
+                            >
+                              Edit
+                            </button>
                             <button
                               type="button"
                               disabled={v.pendingPoolFract <= 0}
@@ -532,39 +629,238 @@ export default function AdminPage() {
                 </div>
               </section>
 
-              <section>
-                <h2 className="text-2xl font-extrabold uppercase">CRYPTIC MASK DAO · MANUFACTURERS</h2>
-                <div className="mt-4 overflow-x-auto rounded-xl border border-[#27272A] bg-[#16161B]">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-b border-[#27272A] font-mono text-xs text-[#A1A1AA]">
-                      <tr>
-                        <th className="p-3.5">Factory</th>
-                        <th className="p-3.5">Votes</th>
-                        <th className="p-3.5">Status</th>
-                        <th className="p-3.5">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {mfgs.map((m) => (
-                        <tr key={m.id} className="border-b border-[#27272A]/60">
-                          <td className="p-3.5 font-semibold">{m.name}</td>
-                          <td className="p-3.5 font-mono text-xs text-[#EBD2B4]">{m.votes}</td>
-                          <td className="p-3.5 font-mono text-xs">{m.status}</td>
-                          <td className="p-3.5">
-                            <button
-                              type="button"
-                              onClick={() => toggleMfg(m.id)}
-                              className="rounded border border-[#27272A] px-3 py-1 font-mono text-xs hover:border-[#C98A4B]"
-                            >
-                              {m.status === "Approved" ? "Pause" : "Approve DAO"}
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+              {editingVenue && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) setEditingVenue(null);
+                  }}
+                  className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 px-4 pb-4 pt-20 backdrop-blur-sm"
+                >
+                  <form
+                    onSubmit={handleSaveEditedVenue}
+                    onClick={(e) => e.stopPropagation()}
+                    className="max-h-[calc(100dvh-6.5rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#C98A4B]/60 bg-[#16161B] p-6 shadow-2xl"
+                  >
+                    <div className="flex items-center justify-between border-b border-[#27272A] pb-3">
+                      <h3 className="text-xl font-extrabold uppercase">Edit Venue</h3>
+                      <button
+                        type="button"
+                        aria-label="Close modal"
+                        onClick={() => setEditingVenue(null)}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#27272A] text-lg text-[#F4F4F0] hover:border-[#C98A4B]"
+                      >
+                        &times;
+                      </button>
+                    </div>
+
+                    <div className="mt-4 overflow-hidden rounded-xl border border-[#27272A]">
+                      <img
+                        src={editingVenue.img}
+                        alt={editingVenue.name}
+                        className="h-40 w-full object-cover"
+                      />
+                    </div>
+
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">NAME</label>
+                        <input
+                          required
+                          value={editingVenue.name}
+                          onChange={(e) =>
+                            setEditingVenue({ ...editingVenue, name: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">CATEGORY</label>
+                        <select
+                          value={editingVenue.category}
+                          onChange={(e) =>
+                            setEditingVenue({
+                              ...editingVenue,
+                              category: e.target.value as Venue["category"],
+                            })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        >
+                          <option value="Hotels">Hotels</option>
+                          <option value="Airbnbs">Airbnbs</option>
+                          <option value="Restaurants">Restaurants</option>
+                          <option value="Experiences">Experiences</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">CITY</label>
+                        <input
+                          required
+                          value={editingVenue.city}
+                          onChange={(e) =>
+                            setEditingVenue({ ...editingVenue, city: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">COUNTRY</label>
+                        <input
+                          required
+                          value={editingVenue.country}
+                          onChange={(e) =>
+                            setEditingVenue({ ...editingVenue, country: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">
+                          SPECIFIC LOCATION / ADDRESS
+                        </label>
+                        <input
+                          value={editingVenue.address || ""}
+                          onChange={(e) =>
+                            setEditingVenue({ ...editingVenue, address: e.target.value })
+                          }
+                          placeholder="e.g. 142 Cliffside Lane, Uluwatu, Bali 80361"
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">
+                          COVER IMAGE (URL OR UPLOAD)
+                        </label>
+                        <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <input
+                            required
+                            value={editingVenue.img}
+                            onChange={(e) =>
+                              setEditingVenue({ ...editingVenue, img: e.target.value })
+                            }
+                            className="flex-1 rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 font-mono text-xs text-[#F4F4F0]"
+                          />
+                          <label className="cursor-pointer whitespace-nowrap rounded-lg border border-[#C98A4B]/60 bg-[#0A0A0C] px-3.5 py-2 text-center font-mono text-xs font-bold uppercase text-[#EBD2B4] transition hover:bg-[#C98A4B] hover:text-[#0A0A0C]">
+                            Upload Photo
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="sr-only"
+                              onChange={async (e: ChangeEvent<HTMLInputElement>) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                try {
+                                  const dataUrl = await resizeImageToDataUrl(file);
+                                  setEditingVenue({ ...editingVenue, img: dataUrl });
+                                  setEditMsg(`Uploaded "${file.name}".`);
+                                } catch {
+                                  setEditMsg("Could not process image file.");
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">PERK / DESCRIPTION</label>
+                        <textarea
+                          rows={2}
+                          required
+                          value={editingVenue.perk}
+                          onChange={(e) =>
+                            setEditingVenue({ ...editingVenue, perk: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">MAX SUPPLY</label>
+                        <input
+                          type="number"
+                          min={1}
+                          value={editingVenue.maxSupply}
+                          onChange={(e) =>
+                            setEditingVenue({
+                              ...editingVenue,
+                              maxSupply: Math.max(1, Number(e.target.value) || 1),
+                            })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">NIGHTLY PRICE (USDC/FRACT)</label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          min={0.5}
+                          value={editingVenue.bookingCostUnit}
+                          onChange={(e) =>
+                            setEditingVenue({
+                              ...editingVenue,
+                              bookingCostUnit: Math.max(0.5, Number(e.target.value) || 1),
+                            })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">POOL % PER BOOKING</label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          value={Math.round(editingVenue.distributionBps / 100)}
+                          onChange={(e) =>
+                            setEditingVenue({
+                              ...editingVenue,
+                              distributionBps: Math.max(0, Math.min(100, Number(e.target.value) || 0)) * 100,
+                            })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[11px] text-[#A1A1AA]">STATUS</label>
+                        <select
+                          value={editingVenue.status}
+                          onChange={(e) =>
+                            setEditingVenue({
+                              ...editingVenue,
+                              status: e.target.value as Venue["status"],
+                            })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                        >
+                          <option value="Active">Active</option>
+                          <option value="Review">Review</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {editMsg && (
+                      <div className="mt-3 font-mono text-xs text-[#EBD2B4]">{editMsg}</div>
+                    )}
+
+                    <div className="mt-5 flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingVenue(null)}
+                        className="rounded-lg border border-[#27272A] px-4 py-2 text-xs font-semibold text-[#A1A1AA] hover:text-[#F4F4F0]"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-[#C98A4B] px-5 py-2 text-xs font-bold uppercase text-[#0A0A0C] hover:bg-[#EBD2B4]"
+                      >
+                        Save &amp; Sync On-Chain
+                      </button>
+                    </div>
+                  </form>
                 </div>
-              </section>
+              )}
             </>
           )}
         </main>

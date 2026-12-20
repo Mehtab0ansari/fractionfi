@@ -50,7 +50,7 @@ export default function HomePage() {
           <NavbarLogo />
           <NavItems items={NAV_ITEMS} />
           <div className="flex items-center gap-3">
-            <NavbarButton href="/protocol" variant="secondary">
+            <NavbarButton href="/loyalty-passes" variant="secondary">
               Loyalty Passes
             </NavbarButton>
             <NavbarButton href="/marketplace" variant="primary">
@@ -84,7 +84,7 @@ export default function HomePage() {
             ))}
             <div className="flex w-full flex-col gap-3 pt-2">
               <NavbarButton
-                href="/protocol"
+                href="/loyalty-passes"
                 onClick={() => setIsMobileMenuOpen(false)}
                 variant="dark"
                 className="w-full"

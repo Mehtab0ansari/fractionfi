@@ -4,41 +4,41 @@ window.FRACTION_DATA = {
     {
       id: "01",
       name: "MD Mehtab Ansari",
-      role: "Founder · Product & Growth",
-      company: "Fraction Protocol",
-      bio: "Leads product direction, venue partnerships, and privacy-first loyalty architecture across global hospitality markets.",
+      role: "Founder",
+      company: "",
+      bio: "Product & growth.",
       img: "./assets/team_1.png"
     },
     {
       id: "02",
       name: "Vedant Anand",
-      role: "Co-Founder & CTO · Product & Tech",
-      company: "Co-Founder GetBags · x402 Contributor",
-      bio: "Full-stack Web3 architect. Co-founder of GetBags, x402 contributor, and multi-time hackathon winner including ETHGlobal Mumbai 2026.",
+      role: "CTO",
+      company: "",
+      bio: "Multiple hackathon winner.",
       img: "./assets/team_2.png"
     },
     {
       id: "03",
       name: "Khushi Khowal",
-      role: "CMO · Community Growth",
-      company: "Fraction Ecosystem",
-      bio: "Drives creator communities, local cultural pop-ups, and member pass adoption across cafes, clubs, and retreats.",
+      role: "CMO",
+      company: "",
+      bio: "Community & culture.",
       img: "./assets/team_3.png"
     },
     {
       id: "04",
       name: "Alok",
-      role: "Head of AI & Design",
-      company: "Fraction Studio",
-      bio: "Crafts the visual design system, editorial motion choreography, and AI-assisted venue discovery interfaces.",
+      role: "Head of Design & AI",
+      company: "",
+      bio: "Design systems & AI.",
       img: "./assets/team_4.png"
     },
     {
       id: "05",
       name: "Adv. Keshav Agarwal",
       role: "Legal Head",
-      company: "Compliance & SPV Structuring",
-      bio: "Structures enforceable partner loyalty agreements, escrow custody frameworks, and jurisdiction-ready member passes.",
+      company: "",
+      bio: "Compliance & partner agreements.",
       img: "./assets/team_5.png"
     }
   ],
@@ -51,10 +51,10 @@ window.FRACTION_DATA = {
       country: "India",
       city: "Assagao, Goa",
       perk: "Complimentary weekend nights & private chef dining",
-      passTier: "250 PTS / MO",
+      passTier: "1 USDC",
       ratePts: 420,
       status: "Active",
-      backers: 318,
+      backers: 0,
       img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80"
     },
     {
@@ -64,10 +64,10 @@ window.FRACTION_DATA = {
       country: "Indonesia",
       city: "Uluwatu, Bali",
       perk: "Priority oceanfront suites & sunset deck access",
-      passTier: "400 PTS / MO",
+      passTier: "1 USDC",
       ratePts: 650,
       status: "Active",
-      backers: 512,
+      backers: 0,
       img: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80"
     },
     {
@@ -77,10 +77,10 @@ window.FRACTION_DATA = {
       country: "India",
       city: "Bandra, Mumbai",
       perk: "Monthly tasting credits & vinyl room table holds",
-      passTier: "120 PTS / MO",
+      passTier: "1 USDC",
       ratePts: 140,
       status: "Active",
-      backers: 740,
+      backers: 0,
       img: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80"
     },
     {
@@ -90,10 +90,10 @@ window.FRACTION_DATA = {
       country: "Portugal",
       city: "Comporta, Lisbon",
       perk: "Unlimited cedar sauna, cold plunge & guest passes",
-      passTier: "180 PTS / MO",
+      passTier: "1 USDC",
       ratePts: 210,
       status: "Active",
-      backers: 290,
+      backers: 0,
       img: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=900&q=80"
     },
     {
@@ -103,10 +103,10 @@ window.FRACTION_DATA = {
       country: "Japan",
       city: "Higashiyama, Kyoto",
       perk: "Late checkout, tea ceremony access & suite upgrades",
-      passTier: "350 PTS / MO",
+      passTier: "1 USDC",
       ratePts: 540,
       status: "Active",
-      backers: 415,
+      backers: 0,
       img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"
     },
     {
@@ -116,10 +116,10 @@ window.FRACTION_DATA = {
       country: "UAE",
       city: "Dubai",
       perk: "Chef counter priority & private gallery evenings",
-      passTier: "300 PTS / MO",
+      passTier: "1 USDC",
       ratePts: 360,
       status: "Review",
-      backers: 164,
+      backers: 0,
       img: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"
     }
   ],
@@ -179,7 +179,7 @@ window.FractionStore = {
   },
   getWalletPts() {
     const val = localStorage.getItem('fraction_wallet_pts');
-    return val ? Number(val) : 3400;
+    return val ? Number(val) : 0;
   },
   setWalletPts(val) {
     localStorage.setItem('fraction_wallet_pts', String(val));
