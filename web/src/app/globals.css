@@ -213,7 +213,8 @@ header a {
        ========================================================= */
 .hero-scroll-track {
   position: relative;
-  height: 300dvh;
+  height: 300vh;
+  height: 300svh;
   background: transparent;
 }
 
@@ -221,7 +222,8 @@ header a {
   position: sticky;
   top: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100vh;
+  height: 100svh;
   min-height: 460px;
   overflow: hidden;
   display: flex;
@@ -271,12 +273,13 @@ header a {
 }
 
 .hero-subline {
-  font-size: clamp(0.95rem, 1.8vw, 1.35rem);
+  font-size: clamp(0.75rem, 0.56rem + 0.9vw, 1.22rem);
   color: var(--cream);
   font-weight: 500;
   line-height: 1.45;
   max-width: 44ch;
   margin-inline: auto;
+  text-align: center;
   text-wrap: pretty;
 }
 
@@ -287,8 +290,8 @@ header a {
   top: calc(50% + 8.5rem);
   transform: translate(-50%, -50%);
   z-index: 5;
-  width: min(260px, calc(100% - 2.5rem));
-  height: 58px;
+  width: 244px;
+  height: 56px;
   background: var(--gold);
   border: 2px solid var(--cream);
   box-shadow: 6px 6px 0px var(--cream);
@@ -299,47 +302,85 @@ header a {
   will-change: width, height, top, box-shadow;
 }
 
-@media (max-width: 640px) {
-  .hero-text-wrap {
-    padding: 0 0.75rem;
-    bottom: calc(50% + 1.25rem);
-  }
-
-  .hero-mega-title {
-    font-size: clamp(2.6rem, 12.2vw, 4.1rem);
-    line-height: 0.94;
-    margin-bottom: 1rem;
-  }
-
-  .portal-box {
-    top: calc(50% + 4rem);
-    height: 54px;
-  }
-}
-
-@media (max-height: 620px) and (max-width: 640px) {
-  .hero-mega-title {
-    font-size: clamp(2.35rem, 11vw, 3.3rem);
-    margin-bottom: 0.75rem;
-  }
-
-  .portal-box {
-    height: 50px;
-  }
-}
-
 .portal-btn-label {
   position: relative;
   z-index: 4;
   font-family: 'Barlow Condensed', sans-serif;
   font-weight: 800;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--obsidian);
   white-space: nowrap;
   pointer-events: none;
   will-change: opacity;
+}
+
+@media (max-width: 767px) {
+  .hero-text-wrap {
+    padding: 0 0.9rem;
+    bottom: calc(50% + 0.25rem);
+  }
+
+  .hero-mega-title {
+    font-size: clamp(2.8rem, 12.6vw, 4.9rem);
+    line-height: 0.91;
+    margin-bottom: 0.95rem;
+  }
+
+  .hero-subline {
+    max-width: 34ch;
+  }
+
+  .portal-box {
+    top: calc(50% + 5.875rem);
+    width: 196px;
+    height: 48px;
+    box-shadow: 5px 5px 0px var(--cream);
+  }
+
+  .portal-btn-label {
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-text-wrap {
+    padding: 0 0.75rem;
+    bottom: calc(50% + 1.15rem);
+  }
+
+  .hero-mega-title {
+    font-size: clamp(2.75rem, 13.4vw, 4.6rem);
+    line-height: 0.91;
+    margin-bottom: 0.85rem;
+  }
+
+  .hero-subline {
+    max-width: 30ch;
+  }
+
+  .portal-box {
+    top: calc(50% + 4.25rem);
+    width: clamp(150px, 46vw, 190px);
+    height: 44px;
+    box-shadow: 4px 4px 0px var(--cream);
+  }
+
+  .portal-btn-label {
+    font-size: clamp(0.88rem, 3.2vw, 1.02rem);
+  }
+}
+
+@media (max-height: 620px) and (max-width: 640px) {
+  .hero-mega-title {
+    font-size: clamp(2.45rem, 11.8vw, 3.5rem);
+    margin-bottom: 0.65rem;
+  }
+
+  .portal-box {
+    height: 42px;
+  }
 }
 
 /* Horizontal 3-Card Framed Track with gaps & parallax between photos */
@@ -484,7 +525,8 @@ header a {
 .how-scroll-track {
   position: relative;
   z-index: 1;
-  height: 480dvh;
+  height: 480vh;
+  height: 480svh;
   background: transparent;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -494,7 +536,8 @@ header a {
   position: sticky;
   top: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100vh;
+  height: 100svh;
   min-height: 460px;
   overflow: hidden;
   background: radial-gradient(circle at 50% 45%, rgba(37, 99, 235, 0.06) 0%, transparent 62%);
@@ -1574,7 +1617,8 @@ footer::before {
 .places-halftone-section {
   position: relative;
   z-index: 2;
-  height: 100dvh;
+  height: 100vh;
+  height: 100svh;
   min-height: 540px;
   width: 100%;
 }
@@ -1582,7 +1626,8 @@ footer::before {
 .places-halftone-stage {
   position: sticky;
   top: 0;
-  height: 100dvh;
+  height: 100vh;
+  height: 100svh;
   min-height: 540px;
   width: 100%;
   overflow: hidden;
@@ -1597,7 +1642,7 @@ footer::before {
   align-items: center;
   justify-content: flex-start;
   text-align: center;
-  padding: calc(11vh + env(safe-area-inset-top)) 1rem 0;
+  padding: calc(11svh + env(safe-area-inset-top)) 1rem 0;
   pointer-events: none;
   user-select: none;
 }
@@ -1634,12 +1679,13 @@ footer::before {
 
   .places-halftone-section,
   .places-halftone-stage {
-    height: 82dvh;
+    height: 82vh;
+    height: 82svh;
     min-height: 440px;
   }
 
   .places-halftone-bg {
-    padding-top: calc(18.5dvh + env(safe-area-inset-top));
+    padding-top: calc(18.5svh + env(safe-area-inset-top));
   }
 
   .places-halftone-title {
@@ -1931,12 +1977,4 @@ p {
   font-size: var(--text-base);
   line-height: var(--phi);
   max-width: 68ch;
-}
-
-.hero-subline {
-  font-size: clamp(1rem, 1.4vw, 1.25rem);
-  line-height: var(--phi);
-  max-width: 52ch;
-  margin-inline: auto;
-  text-align: center;
 }

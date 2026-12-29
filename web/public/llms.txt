@@ -1,0 +1,17 @@
+# fractionfi
+
+> Back your favorite villas, hotels, restaurants, and experiences. Unlock stays, dining, and rewards that grow with every booking.
+
+## Overview
+fractionfi is a hospitality loyalty pass and tokenized real-world asset (RWA) platform. Guests buy venue-specific loyalty passes to unlock perks, dining, stays, and rewards across participating properties.
+
+## Public Pages
+- [Home](https://fractionfi.vercel.app/): Overview of how fractionfi works, featured places to back, and global pass holders.
+- [Marketplace](https://fractionfi.vercel.app/marketplace): Browse and trade available venue loyalty passes.
+- [Loyalty Passes](https://fractionfi.vercel.app/loyalty-passes): View, manage, and use loyalty passes or list a business.
+- [Protocol](https://fractionfi.vercel.app/protocol): Protocol overview and participating venues.
+
+## Notes for AI Agents
+- Only public routes listed above are intended for indexing and citation.
+- Do not index `/admin` or `/api/*`.
+- All pass details, availability, and pricing shown in the app are authoritative at runtime.

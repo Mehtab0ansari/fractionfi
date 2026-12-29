@@ -32,16 +32,70 @@ export const viewport: Viewport = {
   themeColor: "#0A0A0C",
 };
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://fractionfi.vercel.app";
+
 export const metadata: Metadata = {
-  title: "fractionfi — Own Tokenized RWA",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "fractionfi — Back Your Favorite Place",
+    template: "%s | fractionfi",
+  },
   description:
     "Back your favorite villas, hotels, restaurants, and experiences. Unlock stays, dining, and rewards.",
+  keywords: [
+    "fractionfi",
+    "hospitality loyalty passes",
+    "tokenized RWA",
+    "villa rewards",
+    "hotel perks",
+    "dining rewards",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
-    title: "fractionfi — Own Tokenized RWA",
+    title: "fractionfi — Back Your Favorite Place",
     description:
       "Back your favorite villas, hotels, restaurants, and experiences. Unlock stays, dining, and rewards.",
+    url: SITE_URL,
+    siteName: "fractionfi",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "fractionfi — Back Your Favorite Place",
+    description:
+      "Back your favorite villas, hotels, restaurants, and experiences. Unlock stays, dining, and rewards.",
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "fractionfi",
+      url: SITE_URL,
+      description:
+        "Back your favorite villas, hotels, restaurants, and experiences. Unlock stays, dining, and rewards.",
+    },
+    {
+      "@type": "WebSite",
+      name: "fractionfi",
+      url: SITE_URL,
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -57,6 +111,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="bg-[#0A0A0C] text-[#F4F4F0] antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <Script src="/assets/fraction-data.js" strategy="afterInteractive" />
         <Providers>{children}</Providers>
       </body>

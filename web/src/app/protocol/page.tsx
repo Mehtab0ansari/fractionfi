@@ -279,7 +279,7 @@ export default function ProtocolPage() {
 
   return (
     <AuthGate title="LOYALTY PASSES" subtitle="Sign in to continue.">
-      <div className="relative min-h-[100dvh] bg-[#0A0A0C] text-[#F4F4F0]">
+      <div className="relative min-h-[100svh] bg-[#0A0A0C] text-[#F4F4F0]">
         <HalftoneFlowBg />
         <Navbar ptsOverride={account ? pts : undefined} />
         <main className="relative z-10 mx-auto max-w-7xl px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:px-6 sm:pt-28">

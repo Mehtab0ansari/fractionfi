@@ -35,7 +35,7 @@ export function AuthGate({
 
   if (!account) {
     return (
-      <div className="relative flex min-h-[100dvh] flex-col items-center justify-center bg-[#0A0A0C] px-4 py-8 text-[#F4F4F0] sm:px-6">
+      <div className="relative flex min-h-[100svh] flex-col items-center justify-center bg-[#0A0A0C] px-4 py-8 text-[#F4F4F0] sm:px-6">
         <HalftoneFlowBg />
 
         <div className="relative z-10 w-full max-w-md rounded-2xl border border-[#27272A] bg-[#0A0A0C]/85 p-6 text-center shadow-2xl backdrop-blur-xl sm:p-8">
