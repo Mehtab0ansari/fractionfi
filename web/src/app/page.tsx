@@ -12,12 +12,13 @@ import {
   MobileNavToggle,
   MobileNavMenu,
 } from "@/components/ui/resizable-navbar";
-import { HOME_MARKUP, INLINE_JS, GLOBE_JS } from "./home-markup";
+import { HOME_MARKUP_BEFORE_PLACES, HOME_MARKUP_AFTER_PLACES, INLINE_JS, GLOBE_JS } from "./home-markup";
+import { PlacesHalftoneGallery } from "@/components/ui/places-halftone-gallery";
+import { TrustBentoSection } from "@/components/ui/trust-bento-section";
 
 const NAV_ITEMS = [
   { name: "How It Works", link: "#how-it-works" },
   { name: "Back Globally", link: "#back-globally" },
-  { name: "Team", link: "#team" },
   { name: "FAQ", link: "#faq" },
 ];
 
@@ -26,8 +27,10 @@ export default function HomePage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (initializedRef.current) return;
+    const win = window as unknown as { __fractionHomeInit?: boolean };
+    if (initializedRef.current || win.__fractionHomeInit) return;
     initializedRef.current = true;
+    win.__fractionHomeInit = true;
 
     const s1 = document.createElement("script");
     s1.textContent = INLINE_JS;
@@ -106,7 +109,13 @@ export default function HomePage() {
 
       <div
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: HOME_MARKUP }}
+        dangerouslySetInnerHTML={{ __html: HOME_MARKUP_BEFORE_PLACES }}
+      />
+      <PlacesHalftoneGallery />
+      <TrustBentoSection />
+      <div
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: HOME_MARKUP_AFTER_PLACES }}
       />
     </>
   );

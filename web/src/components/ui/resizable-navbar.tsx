@@ -8,6 +8,7 @@ import {
   useMotionValueEvent,
 } from "motion/react";
 
+import Link from "next/link";
 import React, { useRef, useState } from "react";
 
 interface NavbarProps {
@@ -63,14 +64,15 @@ export const Navbar = ({ children, className }: NavbarProps) => {
   return (
     <motion.div
       ref={ref}
-      className={cn("fixed inset-x-0 top-4 z-50 w-full px-4", className)}
+      style={{ top: "calc(0.75rem + env(safe-area-inset-top))" }}
+      className={cn("fixed inset-x-0 z-50 w-full px-3 sm:px-4", className)}
     >
       {React.Children.map(children, (child) =>
         React.isValidElement(child)
           ? React.cloneElement(
-              child as React.ReactElement<{ visible?: boolean }>,
-              { visible },
-            )
+            child as React.ReactElement<{ visible?: boolean }>,
+            { visible },
+          )
           : child,
       )}
     </motion.div>
@@ -86,17 +88,17 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
           ? "0 12px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(201, 138, 75, 0.3)"
           : "0 0 0 1px rgba(39, 39, 42, 0.55)",
         width: visible ? "960px" : "100%",
-        maxWidth: "calc(100vw - 2rem)",
-        y: visible ? 6 : 0,
+        maxWidth: "calc(100% - 1.5rem)",
+        y: visible ? 4 : 0,
       }}
       transition={{
         type: "spring",
-        stiffness: 220,
-        damping: 32,
+        duration: 0.35,
+        bounce: 0,
       }}
       className={cn(
-        "relative z-[60] mx-auto hidden max-w-6xl flex-row items-center justify-between overflow-hidden rounded-full bg-[#0A0A0C]/75 px-5 py-2.5 lg:flex",
-        visible && "bg-[#0A0A0C]/92",
+        "relative z-[60] mx-auto hidden max-h-[68px] max-w-6xl flex-row items-center justify-between overflow-hidden rounded-full bg-[#0A0A0C]/80 px-5 py-2 lg:flex",
+        visible && "bg-[#0A0A0C]/94",
         className,
       )}
     >
@@ -145,15 +147,15 @@ export const MobileNav = ({ children, className, visible }: MobileNavProps) => {
         boxShadow: visible
           ? "0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(201, 138, 75, 0.25)"
           : "0 0 0 1px rgba(39, 39, 42, 0.5)",
-        y: visible ? 6 : 0,
+        y: visible ? 4 : 0,
       }}
       transition={{
         type: "spring",
-        stiffness: 220,
-        damping: 32,
+        duration: 0.35,
+        bounce: 0,
       }}
       className={cn(
-        "relative z-50 mx-auto flex w-full flex-col items-center justify-between rounded-2xl bg-[#0A0A0C]/85 px-4 py-2.5 lg:hidden",
+        "relative z-50 mx-auto flex w-full flex-col items-center justify-between rounded-2xl bg-[#0A0A0C]/88 px-3.5 py-2 sm:px-4 lg:hidden",
         className,
       )}
     >
@@ -182,16 +184,27 @@ export const MobileNavMenu = ({
   children,
   className,
   isOpen,
+  onClose,
 }: MobileNavMenuProps) => {
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
+          initial={{ opacity: 0, y: -8, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.14 } }}
+          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
           className={cn(
-            "absolute inset-x-0 top-14 z-50 flex w-full flex-col items-start justify-start gap-3 rounded-xl border border-[#27272A] bg-[#0A0A0C]/95 px-5 py-5 shadow-2xl backdrop-blur-md",
+            "absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 flex max-h-[calc(100dvh-6rem)] w-full flex-col items-start justify-start gap-2 overflow-y-auto overscroll-contain rounded-2xl border border-[#27272A] bg-[#0A0A0C]/96 p-4 shadow-2xl backdrop-blur-md",
             className,
           )}
         >
@@ -209,21 +222,27 @@ export const MobileNavToggle = ({
   isOpen: boolean;
   onClick: () => void;
 }) => {
-  return isOpen ? (
-    <IconX className="cursor-pointer text-[#F4F4F0]" onClick={onClick} />
-  ) : (
-    <IconMenu2 className="cursor-pointer text-[#F4F4F0]" onClick={onClick} />
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={isOpen ? "Close menu" : "Open menu"}
+      aria-expanded={isOpen}
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#F4F4F0] transition-colors duration-150 hover:bg-white/10 active:scale-[0.96]"
+    >
+      {isOpen ? <IconX size={22} aria-hidden="true" /> : <IconMenu2 size={22} aria-hidden="true" />}
+    </button>
   );
 };
 
 export const NavbarLogo = () => {
   return (
-    <a
+    <Link
       href="/"
       className="relative z-20 flex shrink-0 items-center px-2 py-1 text-lg font-extrabold tracking-tight text-[#F4F4F0]"
     >
       fraction<span className="text-[#C98A4B]">fi</span>
-    </a>
+    </Link>
   );
 };
 
@@ -241,11 +260,11 @@ export const NavbarButton = ({
   className?: string;
   variant?: "primary" | "secondary" | "dark" | "gradient";
 } & (
-  | React.ComponentPropsWithoutRef<"a">
-  | React.ComponentPropsWithoutRef<"button">
-)) => {
+    | React.ComponentPropsWithoutRef<"a">
+    | React.ComponentPropsWithoutRef<"button">
+  )) => {
   const baseStyles =
-    "relative z-20 inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider cursor-pointer transition duration-200 hover:-translate-y-0.5";
+  "relative z-20 inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer transition-[background-color,color,border-color,transform] duration-150 ease-out active:scale-[0.96]";
 
   const variantStyles = {
     primary:

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { IconMapPin } from "@tabler/icons-react";
 import { useActiveAccount, useSendTransaction } from "thirdweb/react";
 import { prepareContractCall } from "thirdweb";
 import { usdcContract, protocolContract, PROTOCOL_ADDRESS, fetchOnChainBalances } from "@/lib/contracts";
@@ -202,44 +203,46 @@ export default function MarketplacePage() {
 
   return (
     <AuthGate title="MARKETPLACE" subtitle="Sign in to continue.">
-      <div className="relative min-h-screen bg-[#0A0A0C] text-[#F4F4F0]">
+      <div className="relative min-h-[100dvh] bg-[#0A0A0C] text-[#F4F4F0]">
         <HalftoneFlowBg />
         <Navbar ptsOverride={account ? pts : undefined} />
-        <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
+        <main className="relative z-10 mx-auto max-w-7xl px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:px-6 sm:pt-28">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
+              <h1 className="text-3xl font-extrabold uppercase tracking-tight [text-wrap:balance] sm:text-5xl">
                 MARKETPLACE
               </h1>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:flex">
-              <div className="rounded-xl border border-[#27272A] bg-[#16161B]/85 px-5 py-3 backdrop-blur-md">
-                <div className="font-mono text-xs text-[#A1A1AA]">FRACT BALANCE</div>
-                <div className="text-xl font-extrabold text-[#C98A4B]">
-                  {pts.toLocaleString()} FRACT
+              <div className="min-w-0 rounded-xl border border-[#27272A] bg-[#16161B]/85 px-4 py-3 backdrop-blur-md sm:px-5">
+                <div className="font-mono text-[11px] text-[#A1A1AA] sm:text-xs">FRACT</div>
+                <div className="truncate text-lg font-extrabold tabular-nums text-[#C98A4B] sm:text-xl">
+                  {pts.toLocaleString()}
                 </div>
               </div>
-              <div className="rounded-xl border border-[#27272A] bg-[#16161B]/85 px-5 py-3 backdrop-blur-md">
-                <div className="font-mono text-xs text-[#A1A1AA]">USDC BALANCE</div>
-                <div className="text-xl font-extrabold text-[#EBD2B4]">
-                  ${usdc.toLocaleString()} USDC
+              <div className="min-w-0 rounded-xl border border-[#27272A] bg-[#16161B]/85 px-4 py-3 backdrop-blur-md sm:px-5">
+                <div className="font-mono text-[11px] text-[#A1A1AA] sm:text-xs">USDC</div>
+                <div className="truncate text-lg font-extrabold tabular-nums text-[#EBD2B4] sm:text-xl">
+                  {usdc.toLocaleString()}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mb-8 flex flex-wrap gap-3">
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <input
               type="text"
+              aria-label="Search places to book"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search places to book..."
-              className="w-full max-w-sm rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-2 text-sm text-[#F4F4F0] outline-none focus:border-[#C98A4B]"
+              placeholder="Search places to book…"
+              className="min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-2 text-base text-[#F4F4F0] focus:border-[#C98A4B] sm:max-w-sm sm:text-sm"
             />
             <select
+              aria-label="Filter by country"
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className="rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-2 text-sm text-[#F4F4F0] outline-none focus:border-[#C98A4B]"
+              className="min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-2 text-base text-[#F4F4F0] focus:border-[#C98A4B] sm:w-auto sm:text-sm"
             >
               {countries.map((c) => (
                 <option key={c} value={c}>
@@ -255,19 +258,21 @@ export default function MarketplacePage() {
               return (
                 <article
                   key={v.id}
-                  className="overflow-hidden rounded-xl border border-[#27272A] bg-[#16161B]/85 backdrop-blur-md transition hover:border-[#C98A4B]"
+                  className="overflow-hidden rounded-xl border border-[#27272A] bg-[#16161B]/85 backdrop-blur-md transition-[border-color] duration-200 hover:border-[#C98A4B]"
                 >
-                  <img src={v.img} alt={v.name} className="h-48 w-full object-cover" />
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#0A0A0C]">
+                    <img src={v.img} alt={v.name} loading="lazy" decoding="async" className="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-white/10" />
+                  </div>
                   <div className="p-5">
-                    <div className="flex justify-between font-mono text-xs text-[#C98A4B]">
-                      <span>{v.city} · {v.category}</span>
-                      <span className="text-[#A1A1AA]">{bookedCount} DATES BOOKED</span>
+                    <div className="flex justify-between gap-2 font-mono text-xs text-[#C98A4B]">
+                      <span className="min-w-0 truncate">{v.city} · {v.category}</span>
+                      <span className="shrink-0 tabular-nums text-[#A1A1AA]">{bookedCount} BOOKED</span>
                     </div>
                     <h2 className="mt-1.5 text-xl font-bold">{v.name}</h2>
-                    <p className="mt-1.5 text-sm text-[#A1A1AA]">{v.perk}</p>
-                    <div className="mt-4 flex items-center justify-between border-t border-[#27272A] pt-4">
-                      <span className="font-mono text-sm font-bold text-[#EBD2B4]">
-                        {v.bookingCostUnit} FRACT / USDC NIGHT
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#A1A1AA]">{v.perk}</p>
+                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#27272A] pt-4">
+                      <span className="font-mono text-xs font-bold tabular-nums text-[#EBD2B4] sm:text-sm">
+                        {v.bookingCostUnit} FRACT / USDC
                       </span>
                       <button
                         type="button"
@@ -275,7 +280,7 @@ export default function MarketplacePage() {
                           setSelected(v);
                           setMsg("");
                         }}
-                        className="rounded-lg bg-[#C98A4B] px-3.5 py-1.5 text-xs font-bold uppercase text-[#0A0A0C] hover:bg-[#EBD2B4]"
+                        className="min-h-[40px] shrink-0 whitespace-nowrap rounded-lg bg-[#C98A4B] px-3.5 py-2 text-xs font-bold uppercase text-[#0A0A0C] transition-[background-color,transform] duration-150 ease-out active:scale-[0.96] hover:bg-[#EBD2B4]"
                       >
                         Book Now
                       </button>
@@ -289,14 +294,14 @@ export default function MarketplacePage() {
           {bookings.length > 0 && (
             <section className="mt-14">
               <h2 className="text-2xl font-extrabold uppercase">Confirmed Bookings</h2>
-              <div className="mt-4 overflow-x-auto rounded-xl border border-[#27272A] bg-[#16161B]/85 backdrop-blur-md">
-                <table className="w-full text-left text-sm">
+              <div className="mt-4 overflow-x-auto overscroll-contain rounded-xl border border-[#27272A] bg-[#16161B]/85 backdrop-blur-md">
+                <table className="w-full min-w-[540px] text-left text-sm">
                   <thead className="border-b border-[#27272A] font-mono text-xs text-[#A1A1AA]">
                     <tr>
                       <th className="p-3.5">Venue</th>
                       <th className="p-3.5">Dates</th>
                       <th className="p-3.5">Paid</th>
-                      <th className="p-3.5">Admin Pool Share</th>
+                      <th className="p-3.5">Pool Share</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -335,10 +340,10 @@ export default function MarketplacePage() {
               className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 px-3 pb-4 pt-20 backdrop-blur-sm sm:px-6 sm:pb-6 sm:pt-24"
             >
               <motion.div
-                initial={{ opacity: 0, scale: 0.94, y: 18 }}
+                initial={{ opacity: 0, scale: 0.97, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 12 }}
-                transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                exit={{ opacity: 0, scale: 0.98, y: 8, transition: { duration: 0.14 } }}
+                transition={{ type: "spring", duration: 0.35, bounce: 0 }}
                 onClick={(e) => e.stopPropagation()}
                 className="relative flex max-h-[calc(100dvh-6.5rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#C98A4B]/60 bg-[#16161B] shadow-2xl"
               >
@@ -362,70 +367,23 @@ export default function MarketplacePage() {
                   </button>
                 </div>
 
-                <div className="overflow-y-auto">
+                <div className="overflow-y-auto overscroll-contain">
                   <div className="grid md:grid-cols-12">
                     {/* Left: Property Showcase */}
                     <div className="border-b border-[#27272A] bg-[#0A0A0C] p-4 sm:p-6 md:col-span-6 md:border-b-0 md:border-r">
-                      <div className="relative overflow-hidden rounded-xl border border-[#27272A]">
+                      <div className="overflow-hidden rounded-xl border border-[#27272A]">
                         <img
                           src={selected.img}
                           alt={selected.name}
-                          className="h-48 w-full object-cover sm:h-56"
+                          className="h-56 w-full object-cover sm:h-72"
                         />
-                        <span className="absolute left-3 top-3 rounded-full bg-[#0A0A0C]/85 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#C98A4B] backdrop-blur-md">
-                          {selected.category}
-                        </span>
                       </div>
-
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <span className="rounded-full border border-[#27272A] bg-[#16161B] px-3 py-1 font-mono text-[10px] text-[#EBD2B4]">
-                          Instant confirmation
-                        </span>
-                        <span className="rounded-full border border-[#27272A] bg-[#16161B] px-3 py-1 font-mono text-[10px] text-[#EBD2B4]">
-                          Date-locked stay
-                        </span>
-                        <span className="rounded-full border border-[#27272A] bg-[#16161B] px-3 py-1 font-mono text-[10px] text-[#EBD2B4]">
-                          Zero gas fee
-                        </span>
-                      </div>
-
-                      <div className="mt-4 rounded-xl border border-[#27272A] bg-[#16161B]/60 p-4">
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
-                          Included with stay
+                      {selected.address && (
+                        <div className="mt-4 flex items-start gap-2 text-sm text-[#A1A1AA]">
+                          <IconMapPin size={16} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-[#C98A4B]" />
+                          <span>{selected.address}</span>
                         </div>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[#F4F4F0]">{selected.perk}</p>
-                      </div>
-
-                      <div className="mt-4 rounded-xl border border-[#27272A] bg-[#16161B]/60 p-4">
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
-                          Location
-                        </div>
-                        <div className="mt-2 flex items-start gap-2.5">
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="#C98A4B"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                            className="mt-0.5 shrink-0"
-                          >
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                          </svg>
-                          <div className="text-sm leading-snug text-[#F4F4F0]">
-                            <div>{selected.address || `${selected.city}, ${selected.country}`}</div>
-                            {selected.address && (
-                              <div className="mt-0.5 font-mono text-[11px] text-[#A1A1AA]">
-                                {selected.city}, {selected.country}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
+                      )}
                     </div>
 
                     {/* Right: Airbnb-Style Reservation Card */}
@@ -433,14 +391,11 @@ export default function MarketplacePage() {
                       <div>
                         <div className="flex items-baseline justify-between gap-2">
                           <div>
-                            <span className="text-2xl font-extrabold text-[#F4F4F0]">
+                            <span className="text-2xl font-extrabold tabular-nums text-[#F4F4F0]">
                               {selected.bookingCostUnit} {payAsset}
                             </span>
                             <span className="ml-1.5 font-mono text-xs text-[#A1A1AA]">/ night</span>
                           </div>
-                          <span className="rounded-full border border-[#27272A] bg-[#0A0A0C] px-2.5 py-1 font-mono text-[11px] text-[#EBD2B4]">
-                            {nights} night{nights > 1 ? "s" : ""}
-                          </span>
                         </div>
 
                         {/* Paired CHECK-IN / CHECK-OUT box (Airbnb-style trigger) */}
@@ -538,7 +493,7 @@ export default function MarketplacePage() {
                                 {payAsset === asset && (
                                   <motion.span
                                     layoutId="market-pay-pill"
-                                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                                    transition={{ type: "spring", duration: 0.28, bounce: 0 }}
                                     className="absolute inset-0 rounded-lg bg-[#C98A4B]"
                                   />
                                 )}
@@ -549,31 +504,13 @@ export default function MarketplacePage() {
                         </div>
 
                         {/* Price Breakdown Receipt */}
-                        <div className="mt-4 space-y-2 rounded-xl border border-[#27272A] bg-[#0A0A0C] p-4 text-xs">
-                          <div className="flex justify-between text-[#A1A1AA]">
-                            <span>
-                              {selected.bookingCostUnit} {payAsset} &times; {nights} night{nights > 1 ? "s" : ""}
-                            </span>
-                            <span className="font-mono text-[#F4F4F0]">
-                              {selected.bookingCostUnit * nights} {payAsset}
-                            </span>
-                          </div>
-                          <div className="flex justify-between text-[#A1A1AA]">
-                            <span>Dates</span>
-                            <span className="font-mono text-[#F4F4F0]">
-                              {formatShortDate(date)} &rarr; {formatShortDate(checkOut)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between text-[#A1A1AA]">
-                            <span>Network fee</span>
-                            <span className="font-mono text-emerald-400">Sponsored</span>
-                          </div>
-                          <div className="flex justify-between border-t border-[#27272A] pt-2.5 text-sm font-bold text-[#F4F4F0]">
-                            <span>Total</span>
-                            <span className="font-mono text-[#C98A4B]">
-                              {selected.bookingCostUnit * nights} {payAsset}
-                            </span>
-                          </div>
+                        <div className="mt-4 flex items-center justify-between rounded-xl border border-[#27272A] bg-[#0A0A0C] px-4 py-3 text-sm font-bold text-[#F4F4F0]">
+                          <span className="font-mono text-xs font-normal text-[#A1A1AA]">
+                            {selected.bookingCostUnit} {payAsset} &times; {nights} night{nights > 1 ? "s" : ""}
+                          </span>
+                          <span className="font-mono tabular-nums text-[#C98A4B]">
+                            {selected.bookingCostUnit * nights} {payAsset}
+                          </span>
                         </div>
                       </div>
 
@@ -610,7 +547,7 @@ export default function MarketplacePage() {
             <div
               role="status"
               aria-live="polite"
-              className="fixed bottom-5 right-5 z-[120] flex max-w-xs items-center gap-3 rounded-xl border border-[#C98A4B]/55 bg-[#16161B]/95 px-4 py-3 shadow-2xl backdrop-blur-md"
+              className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-[120] flex max-w-xs items-center gap-3 rounded-xl border border-[#C98A4B]/55 bg-[#16161B]/95 px-4 py-3 shadow-2xl backdrop-blur-md sm:left-auto sm:right-5"
             >
               <span className="flex-1 font-mono text-xs text-[#EBD2B4]">{msg}</span>
               <button

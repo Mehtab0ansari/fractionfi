@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ConnectButton, darkTheme, useActiveAccount } from "thirdweb/react";
 import { thirdwebClient, ACTIVE_CHAIN, wallets } from "@/lib/thirdweb";
 import { getWalletPoints } from "@/lib/fraction-store";
@@ -56,7 +57,7 @@ export function Navbar({ ptsOverride }: { ptsOverride?: number }) {
         <NavItems items={NAV_ITEMS} />
         <div className="relative z-20 flex shrink-0 items-center gap-2.5">
           {account && (
-            <div className="rounded-full border border-[#27272A] bg-[#16161B] px-3 py-1.5 font-mono text-xs text-[#EBD2B4]">
+            <div className="shrink-0 whitespace-nowrap rounded-full border border-[#27272A] bg-[#16161B] px-3 py-1.5 font-mono text-xs tabular-nums text-[#EBD2B4]">
               {(ptsOverride ?? pts).toLocaleString()} FRACT
             </div>
           )}
@@ -87,16 +88,22 @@ export function Navbar({ ptsOverride }: { ptsOverride?: number }) {
           onClose={() => setIsMobileMenuOpen(false)}
         >
           {NAV_ITEMS.map((item) => (
-            <a
+            <Link
               key={item.link}
               href={item.link}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block w-full py-1 text-neutral-300 hover:text-white"
+              className="flex min-h-[44px] w-full items-center rounded-lg px-2 text-sm font-medium text-neutral-200 transition-colors hover:bg-white/5 hover:text-white"
             >
               {item.name}
-            </a>
+            </Link>
           ))}
-          <div className="pt-2">
+          {account && (
+            <div className="mt-1 flex w-full items-center justify-between rounded-lg border border-[#27272A] bg-[#16161B] px-3 py-2 font-mono text-xs tabular-nums text-[#EBD2B4]">
+              <span className="text-[#A1A1AA]">BALANCE</span>
+              <span>{(ptsOverride ?? pts).toLocaleString()} FRACT</span>
+            </div>
+          )}
+          <div className="w-full pt-2">
             <ConnectButton
               client={thirdwebClient}
               chain={ACTIVE_CHAIN}

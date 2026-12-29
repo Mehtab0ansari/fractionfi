@@ -35,21 +35,21 @@ export function AuthGate({
 
   if (!account) {
     return (
-      <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#0A0A0C] px-6 text-[#F4F4F0]">
+      <div className="relative flex min-h-[100dvh] flex-col items-center justify-center bg-[#0A0A0C] px-4 py-8 text-[#F4F4F0] sm:px-6">
         <HalftoneFlowBg />
 
-        <div className="relative z-10 w-full max-w-md rounded-2xl border border-[#27272A] bg-[#0A0A0C]/80 p-8 text-center shadow-2xl backdrop-blur-xl">
+        <div className="relative z-10 w-full max-w-md rounded-2xl border border-[#27272A] bg-[#0A0A0C]/85 p-6 text-center shadow-2xl backdrop-blur-xl sm:p-8">
           <Link href="/" className="text-2xl font-extrabold tracking-tight">
             fraction<span className="text-[#C98A4B]">fi</span>
           </Link>
 
           <h1
-            className="mt-6 text-4xl font-extrabold uppercase tracking-tight sm:text-5xl"
-            style={{ fontFamily: "'Barlow Condensed', sans-serif", lineHeight: 0.95 }}
+            className="mt-6 text-4xl font-extrabold uppercase tracking-tight [text-wrap:balance] sm:text-5xl"
+            style={{ fontFamily: "var(--font-barlow-condensed), 'Barlow Condensed', sans-serif", lineHeight: 0.96 }}
           >
             {title}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#EBD2B4]/85">
+          <p className="mt-3 text-sm leading-relaxed text-[#EBD2B4]/85 [text-wrap:pretty]">
             {subtitle}
           </p>
 

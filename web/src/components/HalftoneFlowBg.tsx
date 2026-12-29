@@ -143,8 +143,12 @@ export function HalftoneFlowBg() {
     window.addEventListener("pointerleave", onLeave);
     resize();
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const speed = reducedMotion ? 0.4 : 0.85;
     const t0 = performance.now();
     const frame = (now: number) => {
+      rafId = 0;
+      if (document.hidden) return;
       const elapsed = (now - t0) * 0.001;
       const intro = Math.min(1, elapsed / 0.85);
       const easedIntro = 1 - Math.pow(1 - intro, 3);
@@ -153,17 +157,27 @@ export function HalftoneFlowBg() {
       curY += (targetY - curY) * 0.12;
       curHover += (targetHover - curHover) * 0.1;
 
-      gl.uniform1f(uTime, elapsed * 0.85);
+      gl.uniform1f(uTime, elapsed * speed);
       gl.uniform2f(uMouse, curX, curY);
       gl.uniform1f(uHover, curHover);
       gl.uniform1f(uIntro, easedIntro);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       rafId = requestAnimationFrame(frame);
     };
+    const onVisibility = () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (!document.hidden && !rafId) {
+        rafId = requestAnimationFrame(frame);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     rafId = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);
@@ -177,8 +191,8 @@ export function HalftoneFlowBg() {
       style={{
         position: "fixed",
         inset: 0,
-        width: "100vw",
-        height: "100vh",
+        width: "100%",
+        height: "100%",
         zIndex: 0,
         pointerEvents: "none",
       }}

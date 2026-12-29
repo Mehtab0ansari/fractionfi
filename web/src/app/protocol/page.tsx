@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useActiveAccount, useSendTransaction } from "thirdweb/react";
 import { prepareContractCall } from "thirdweb";
@@ -48,7 +48,6 @@ export default function ProtocolPage() {
   const [qty, setQty] = useState<number>(1);
   const [askPrice, setAskPrice] = useState<string>("0.75");
   const [payMethod, setPayMethod] = useState<"USDC" | "FRACT">("USDC");
-  const [showInfoTip, setShowInfoTip] = useState<boolean>(false);
   const [msg, setMsg] = useState<string>("");
 
   useEffect(() => {
@@ -71,29 +70,39 @@ export default function ProtocolPage() {
     }
   }, [account?.address]);
 
-  const totalPassesHeld = Object.values(passMap).reduce((a, b) => a + b, 0);
-  const countries = ["All", ...Array.from(new Set(venues.map((v) => v.country)))];
+  const totalPassesHeld = useMemo(
+    () => Object.values(passMap).reduce((a, b) => a + b, 0),
+    [passMap]
+  );
+  const countries = useMemo(
+    () => ["All", ...Array.from(new Set(venues.map((v) => v.country)))],
+    [venues]
+  );
 
-  const filtered = venues.filter((v) => {
-    if (v.status !== "Active") return false;
-    if (cat !== "All" && v.category !== cat) return false;
-    if (country !== "All" && v.country !== country) return false;
-    if (search.trim()) {
-      const q = search.toLowerCase();
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return venues.filter((v) => {
+      if (v.status !== "Active") return false;
+      if (cat !== "All" && v.category !== cat) return false;
+      if (country !== "All" && v.country !== country) return false;
       return (
+        !q ||
         v.name.toLowerCase().includes(q) ||
         v.city.toLowerCase().includes(q) ||
         v.country.toLowerCase().includes(q)
       );
-    }
-    return true;
-  });
+    });
+  }, [venues, cat, country, search]);
 
-  const venueListings = selected
-    ? listings
-      .filter((l) => l.venueId === selected.id && l.qtyRemaining > 0)
-      .sort((a, b) => a.priceUsdc - b.priceUsdc)
-    : [];
+  const venueListings = useMemo(
+    () =>
+      selected
+        ? listings
+            .filter((l) => l.venueId === selected.id && l.qtyRemaining > 0)
+            .sort((a, b) => a.priceUsdc - b.priceUsdc)
+        : [],
+    [selected, listings]
+  );
 
   async function handlePrimaryBuy() {
     if (!selected || !account) return;
@@ -270,38 +279,38 @@ export default function ProtocolPage() {
 
   return (
     <AuthGate title="LOYALTY PASSES" subtitle="Sign in to continue.">
-      <div className="relative min-h-screen bg-[#0A0A0C] text-[#F4F4F0]">
+      <div className="relative min-h-[100dvh] bg-[#0A0A0C] text-[#F4F4F0]">
         <HalftoneFlowBg />
         <Navbar ptsOverride={account ? pts : undefined} />
-        <main className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
-          <div className="mb-8 grid grid-cols-1 gap-3 sm:mb-10 sm:grid-cols-3 sm:gap-4">
-            <div className="rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 backdrop-blur-md sm:p-5">
-              <div className="font-mono text-[11px] uppercase text-[#A1A1AA] sm:text-xs">FRACT BALANCE</div>
-              <div className="mt-1 text-2xl font-extrabold text-[#C98A4B] sm:text-3xl">
-                {pts.toLocaleString()} FRACT
+        <main className="relative z-10 mx-auto max-w-7xl px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:px-6 sm:pt-28">
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:mb-10 sm:grid-cols-3 sm:gap-4">
+            <div className="min-w-0 rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 backdrop-blur-md sm:p-5">
+              <div className="font-mono text-[11px] uppercase text-[#A1A1AA] sm:text-xs">FRACT</div>
+              <div className="mt-1 truncate text-xl font-extrabold tabular-nums text-[#C98A4B] sm:text-3xl">
+                {pts.toLocaleString()}
               </div>
             </div>
-            <div className="rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 backdrop-blur-md sm:p-5">
-              <div className="font-mono text-[11px] uppercase text-[#A1A1AA] sm:text-xs">USDC BALANCE</div>
-              <div className="mt-1 text-2xl font-extrabold text-[#EBD2B4] sm:text-3xl">
-                ${usdc.toLocaleString()} USDC
+            <div className="min-w-0 rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 backdrop-blur-md sm:p-5">
+              <div className="font-mono text-[11px] uppercase text-[#A1A1AA] sm:text-xs">USDC</div>
+              <div className="mt-1 truncate text-xl font-extrabold tabular-nums text-[#EBD2B4] sm:text-3xl">
+                {usdc.toLocaleString()}
               </div>
             </div>
-            <div className="rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 backdrop-blur-md sm:p-5">
+            <div className="col-span-2 min-w-0 rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 backdrop-blur-md sm:col-span-1 sm:p-5">
               <div className="font-mono text-[11px] uppercase text-[#A1A1AA] sm:text-xs">LOYALTY PASSES HELD</div>
-              <div className="mt-1 text-2xl font-extrabold text-[#F4F4F0] sm:text-3xl">{totalPassesHeld}</div>
+              <div className="mt-1 text-xl font-extrabold tabular-nums text-[#F4F4F0] sm:text-3xl">{totalPassesHeld}</div>
             </div>
           </div>
 
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
-            <h1 className="text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
+            <h1 className="text-3xl font-extrabold uppercase tracking-tight [text-wrap:balance] sm:text-5xl">
               LOYALTY PASSES
             </h1>
             <div className="inline-flex rounded-xl border border-[#27272A] bg-[#16161B]/90 p-1">
               <button
                 type="button"
                 onClick={() => setActiveTab("BROWSE")}
-                className={`relative rounded-lg px-4 py-2 font-mono text-xs font-bold uppercase transition-colors ${
+                className={`relative min-h-[40px] rounded-lg px-4 py-2 font-mono text-xs font-bold uppercase transition-colors ${
                   activeTab === "BROWSE"
                     ? "text-[#0A0A0C]"
                     : "text-[#A1A1AA] hover:text-[#F4F4F0]"
@@ -310,16 +319,16 @@ export default function ProtocolPage() {
                 {activeTab === "BROWSE" && (
                   <motion.span
                     layoutId="passes-tab-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    transition={{ type: "spring", duration: 0.3, bounce: 0 }}
                     className="absolute inset-0 rounded-lg bg-[#C98A4B]"
                   />
                 )}
-                <span className="relative z-10">Browse Passes</span>
+                <span className="relative z-10 whitespace-nowrap">Browse Passes</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("MY_PASSES")}
-                className={`relative rounded-lg px-4 py-2 font-mono text-xs font-bold uppercase transition-colors ${
+                className={`relative min-h-[40px] rounded-lg px-4 py-2 font-mono text-xs font-bold uppercase transition-colors ${
                   activeTab === "MY_PASSES"
                     ? "text-[#0A0A0C]"
                     : "text-[#A1A1AA] hover:text-[#F4F4F0]"
@@ -328,11 +337,11 @@ export default function ProtocolPage() {
                 {activeTab === "MY_PASSES" && (
                   <motion.span
                     layoutId="passes-tab-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    transition={{ type: "spring", duration: 0.3, bounce: 0 }}
                     className="absolute inset-0 rounded-lg bg-[#C98A4B]"
                   />
                 )}
-                <span className="relative z-10">My Passes ({totalPassesHeld})</span>
+                <span className="relative z-10 whitespace-nowrap tabular-nums">My Passes ({totalPassesHeld})</span>
               </button>
             </div>
           </div>
@@ -358,18 +367,20 @@ export default function ProtocolPage() {
           {activeTab === "BROWSE" && (
           <>
 
-          <div className="mb-6 flex flex-wrap items-center gap-3">
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <input
               type="text"
+              aria-label="Search venues"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search villa, hotel, restaurant, city..."
-              className="w-full max-w-sm rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-2 text-sm text-[#F4F4F0] outline-none focus:border-[#C98A4B]"
+              placeholder="Search villa, hotel, restaurant, city…"
+              className="min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-2 text-base text-[#F4F4F0] focus:border-[#C98A4B] sm:max-w-sm sm:text-sm"
             />
             <select
+              aria-label="Filter by country"
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className="rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-2 text-sm text-[#F4F4F0] outline-none focus:border-[#C98A4B]"
+              className="min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-2 text-base text-[#F4F4F0] focus:border-[#C98A4B] sm:w-auto sm:text-sm"
             >
               {countries.map((c) => (
                 <option key={c} value={c}>
@@ -379,13 +390,13 @@ export default function ProtocolPage() {
             </select>
           </div>
 
-          <div className="mb-8 flex flex-wrap gap-2">
+          <div className="no-scrollbar mb-8 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
             {CATEGORIES.map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => setCat(c)}
-                className={`relative rounded-lg border px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
+                className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-lg border px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
                   cat === c
                     ? "border-[#C98A4B] font-bold text-[#0A0A0C]"
                     : "border-[#27272A] bg-[#16161B]/90 text-[#A1A1AA] hover:text-[#F4F4F0]"
@@ -394,7 +405,7 @@ export default function ProtocolPage() {
                 {cat === c && (
                   <motion.span
                     layoutId="passes-cat-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    transition={{ type: "spring", duration: 0.28, bounce: 0 }}
                     className="absolute inset-0 rounded-[7px] bg-[#C98A4B]"
                   />
                 )}
@@ -413,22 +424,24 @@ export default function ProtocolPage() {
               return (
                 <article
                   key={v.id}
-                  className="overflow-hidden rounded-xl border border-[#27272A] bg-[#16161B]/85 backdrop-blur-md transition hover:border-[#C98A4B]"
+                  className="overflow-hidden rounded-xl border border-[#27272A] bg-[#16161B]/85 backdrop-blur-md transition-[border-color] duration-200 hover:border-[#C98A4B]"
                 >
-                  <img src={v.img} alt={v.name} className="h-48 w-full object-cover" />
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#0A0A0C]">
+                    <img src={v.img} alt={v.name} loading="lazy" decoding="async" className="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-white/10" />
+                  </div>
                   <div className="p-5">
-                    <div className="flex items-center justify-between font-mono text-xs text-[#C98A4B]">
-                      <span>
+                    <div className="flex items-center justify-between gap-2 font-mono text-xs text-[#C98A4B]">
+                      <span className="min-w-0 truncate">
                         {v.city} · {v.category}
                       </span>
-                      <span className="text-[#A1A1AA]">
+                      <span className="shrink-0 tabular-nums text-[#A1A1AA]">
                         {v.backers} / {v.maxSupply}
                       </span>
                     </div>
                     <h2 className="mt-1.5 text-xl font-bold">{v.name}</h2>
-                    <p className="mt-1.5 text-sm text-[#A1A1AA]">{v.perk}</p>
-                    <div className="mt-4 flex items-center justify-between border-t border-[#27272A] pt-4">
-                      <span className="font-mono text-xs text-[#EBD2B4]">
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#A1A1AA]">{v.perk}</p>
+                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#27272A] pt-4">
+                      <span className="font-mono text-xs tabular-nums text-[#EBD2B4]">
                         {lowestAsk
                           ? `LISTED: ${lowestAsk.priceUsdc} USDC`
                           : full
@@ -445,7 +458,7 @@ export default function ProtocolPage() {
                           setQty(1);
                           setMsg("");
                         }}
-                        className="rounded-lg bg-[#C98A4B] px-3.5 py-1.5 text-xs font-bold uppercase text-[#0A0A0C] hover:bg-[#EBD2B4]"
+                        className="min-h-[40px] shrink-0 whitespace-nowrap rounded-lg bg-[#C98A4B] px-3.5 py-2 text-xs font-bold uppercase text-[#0A0A0C] transition-[background-color,transform] duration-150 ease-out active:scale-[0.96] hover:bg-[#EBD2B4]"
                       >
                         {held > 0 ? "Buy / Sell" : "Buy Loyalty Pass"}
                       </button>
@@ -475,10 +488,10 @@ export default function ProtocolPage() {
               className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 px-3 pb-4 pt-20 backdrop-blur-sm sm:px-6 sm:pb-6 sm:pt-24"
             >
               <motion.div
-                initial={{ opacity: 0, scale: 0.94, y: 18 }}
+                initial={{ opacity: 0, scale: 0.97, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 12 }}
-                transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                exit={{ opacity: 0, scale: 0.98, y: 8, transition: { duration: 0.14 } }}
+                transition={{ type: "spring", duration: 0.35, bounce: 0 }}
                 onClick={(e) => e.stopPropagation()}
                 className="relative flex max-h-[calc(100dvh-6.5rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#C98A4B]/60 bg-[#16161B] shadow-2xl"
               >
@@ -502,7 +515,7 @@ export default function ProtocolPage() {
                   </button>
                 </div>
 
-                <div className="overflow-y-auto">
+                <div className="overflow-y-auto overscroll-contain">
                   <div className="grid md:grid-cols-2">
                     <div className="border-b border-[#27272A] bg-[#0A0A0C] p-4 sm:p-6 md:border-b-0 md:border-r">
                       <img
@@ -510,16 +523,10 @@ export default function ProtocolPage() {
                         alt={selected.name}
                         className="h-44 w-full rounded-xl object-cover"
                       />
-                      <div className="mt-4 flex items-center justify-between font-mono text-xs text-[#C98A4B]">
-                        <span>{selected.city}, {selected.country}</span>
-                        <span>{selected.category}</span>
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-[#EBD2B4]/90">{selected.perk}</p>
-
                       <div className="mt-4">
                         <div className="flex justify-between font-mono text-xs text-[#A1A1AA]">
-                          <span>PASS SUPPLY</span>
-                          <span className="text-[#F4F4F0]">
+                          <span>SUPPLY</span>
+                          <span className="tabular-nums text-[#F4F4F0]">
                             {selected.backers} / {selected.maxSupply}
                           </span>
                         </div>
@@ -531,30 +538,6 @@ export default function ProtocolPage() {
                             }}
                           />
                         </div>
-                      </div>
-
-                      <div className="relative mt-4 flex items-center justify-between rounded-lg border border-[#27272A] bg-[#16161B] px-3.5 py-2.5">
-                        <span className="font-mono text-xs text-[#A1A1AA]">APPROX. MONTHLY POINTS</span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#EBD2B4]">
-                            ~{selected.estPtsPerMonth} FRACT / MO
-                          </span>
-                          <button
-                            type="button"
-                            aria-label="Estimated points info"
-                            onMouseEnter={() => setShowInfoTip(true)}
-                            onMouseLeave={() => setShowInfoTip(false)}
-                            onClick={() => setShowInfoTip((s) => !s)}
-                            className="flex h-5 w-5 items-center justify-center rounded-full border border-[#C98A4B] font-mono text-[10px] font-bold text-[#C98A4B]"
-                          >
-                            i
-                          </button>
-                        </div>
-                        {showInfoTip && (
-                          <div className="absolute right-0 top-11 z-20 w-64 rounded-lg border border-[#C98A4B] bg-[#0A0A0C] p-3 text-[11px] leading-relaxed text-[#EBD2B4] shadow-xl">
-                            Approximate estimate only. Actual points depend on real bookings—the more people book through Fraction, the more points pass holders receive.
-                          </div>
-                        )}
                       </div>
                     </div>
 
@@ -664,25 +647,9 @@ export default function ProtocolPage() {
                           </div>
 
                           {/* Clean receipt breakdown */}
-                          <div className="mt-4 space-y-2 rounded-xl border border-[#27272A] bg-[#0A0A0C] p-4 text-xs">
-                            <div className="flex justify-between text-[#A1A1AA]">
-                              <span>1 {payMethod} &times; {qty} pass{qty > 1 ? "es" : ""}</span>
-                              <span className="font-mono text-[#F4F4F0]">{qty} {payMethod}</span>
-                            </div>
-                            <div className="flex justify-between text-[#A1A1AA]">
-                              <span>Remaining supply</span>
-                              <span className="font-mono text-[#F4F4F0]">
-                                {Math.max(0, selected.maxSupply - selected.backers)}
-                              </span>
-                            </div>
-                            <div className="flex justify-between text-[#A1A1AA]">
-                              <span>Network fee</span>
-                              <span className="font-mono text-emerald-400">Sponsored</span>
-                            </div>
-                            <div className="flex justify-between border-t border-[#27272A] pt-2.5 text-sm font-bold text-[#F4F4F0]">
-                              <span>Total</span>
-                              <span className="font-mono text-[#C98A4B]">{qty} {payMethod}</span>
-                            </div>
+                          <div className="mt-4 flex items-center justify-between rounded-xl border border-[#27272A] bg-[#0A0A0C] px-4 py-3 text-sm font-bold text-[#F4F4F0]">
+                            <span>Total</span>
+                            <span className="font-mono tabular-nums text-[#C98A4B]">{qty} {payMethod}</span>
                           </div>
 
                           <button
@@ -761,7 +728,7 @@ export default function ProtocolPage() {
                                 max={Math.max(1, passMap[selected.id] || 1)}
                                 value={qty}
                                 onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-                                className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                                className="mt-1 min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-base tabular-nums text-[#F4F4F0] sm:text-sm"
                               />
                             </div>
                             <div>
@@ -772,17 +739,14 @@ export default function ProtocolPage() {
                                 min="0.05"
                                 value={askPrice}
                                 onChange={(e) => setAskPrice(e.target.value)}
-                                className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm text-[#F4F4F0]"
+                                className="mt-1 min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-base tabular-nums text-[#F4F4F0] sm:text-sm"
                               />
                             </div>
                           </div>
-                          <p className="mt-2 font-mono text-[11px] text-[#A1A1AA]">
-                            List at any USDC price (below or above 1 USDC). Your pass stays listed until another member buys it.
-                          </p>
                           <button
                             type="button"
                             onClick={handleListForSale}
-                            className="mt-4 w-full rounded-xl bg-[#C98A4B] py-2.5 text-sm font-bold uppercase text-[#0A0A0C] hover:bg-[#EBD2B4]"
+                            className="mt-4 min-h-[44px] w-full rounded-xl bg-[#C98A4B] py-2.5 text-sm font-bold uppercase text-[#0A0A0C] transition-[background-color,transform] duration-150 ease-out active:scale-[0.96] hover:bg-[#EBD2B4]"
                           >
                             List {qty} Pass{qty > 1 ? "es" : ""} at {askPrice} USDC
                           </button>
@@ -802,7 +766,7 @@ export default function ProtocolPage() {
             <div
               role="status"
               aria-live="polite"
-              className="fixed bottom-5 right-5 z-[120] flex max-w-sm items-start gap-3 rounded-xl border border-[#C98A4B]/55 bg-[#16161B]/95 px-4 py-3 shadow-2xl backdrop-blur-md"
+              className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-[120] flex max-w-sm items-start gap-3 rounded-xl border border-[#C98A4B]/55 bg-[#16161B]/95 px-4 py-3 shadow-2xl backdrop-blur-md sm:left-auto sm:right-5"
             >
               <div className="min-w-0 flex-1 font-mono text-xs text-[#EBD2B4]">
                 <div>{msg}</div>

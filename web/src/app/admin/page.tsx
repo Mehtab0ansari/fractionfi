@@ -285,35 +285,36 @@ export default function AdminPage() {
 
   return (
     <AuthGate title="PROTOCOL ADMIN" subtitle="Sign in to continue.">
-      <div className="min-h-screen bg-[#0A0A0C] text-[#F4F4F0]">
+      <div className="min-h-[100dvh] bg-[#0A0A0C] text-[#F4F4F0]">
         <Navbar />
-        <main className="mx-auto max-w-7xl px-6 pb-16 pt-28">
+        <main className="mx-auto max-w-7xl px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-[calc(5.75rem+env(safe-area-inset-top))] sm:px-6 sm:pt-28">
           {!adminUnlocked ? (
-            <div className="mx-auto max-w-md rounded-2xl border border-[#C98A4B]/50 bg-[#16161B] p-8">
+            <div className="mx-auto max-w-md rounded-2xl border border-[#C98A4B]/50 bg-[#16161B] p-6 sm:p-8">
               <div className="font-mono text-xs uppercase tracking-widest text-[#C98A4B]">
                 Role Security · Wallet Verified
               </div>
-              <h1 className="mt-2 text-3xl font-extrabold uppercase">ADMIN AUTHORIZATION</h1>
-              <p className="mt-2 text-xs text-[#A1A1AA]">
+              <h1 className="mt-2 text-2xl font-extrabold uppercase sm:text-3xl">ADMIN AUTHORIZATION</h1>
+              <p className="mt-2 break-all font-mono text-xs text-[#A1A1AA]">
                 Connected: {account?.address}
               </p>
               <form onSubmit={handleAdminUnlock} className="mt-6 space-y-4">
                 <div>
-                  <label className="block font-mono text-xs text-[#A1A1AA]">ADMIN SECURITY KEY</label>
+                  <label htmlFor="admin-key-input" className="block font-mono text-xs text-[#A1A1AA]">ADMIN SECURITY KEY</label>
                   <input
+                    id="admin-key-input"
                     type="password"
                     required
                     value={passInput}
                     onChange={(e) => setPassInput(e.target.value)}
-                    placeholder="Enter admin key"
+                    placeholder="Enter admin key…"
                     autoComplete="off"
-                    className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3.5 py-2.5 text-sm text-[#F4F4F0] outline-none focus:border-[#C98A4B]"
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3.5 py-2.5 text-base text-[#F4F4F0] focus:border-[#C98A4B] sm:text-sm"
                   />
                 </div>
                 {authErr && <div className="font-mono text-xs text-red-400">{authErr}</div>}
                 <button
                   type="submit"
-                  className="w-full rounded-lg bg-[#C98A4B] py-2.5 text-sm font-bold uppercase text-[#0A0A0C] hover:bg-[#EBD2B4]"
+                  className="min-h-[44px] w-full rounded-lg bg-[#C98A4B] py-2.5 text-sm font-bold uppercase text-[#0A0A0C] transition-[background-color,transform] duration-150 ease-out active:scale-[0.96] hover:bg-[#EBD2B4]"
                 >
                   Unlock Admin Console
                 </button>
@@ -322,15 +323,15 @@ export default function AdminPage() {
           ) : (
             <>
               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <div>
+                <div className="min-w-0">
                   <div className="font-mono text-xs uppercase tracking-widest text-[#C98A4B]">
                     Protocol Operations · Verified
                   </div>
-                  <h1 className="mt-2 text-4xl font-extrabold uppercase sm:text-5xl">
+                  <h1 className="mt-2 text-2xl font-extrabold uppercase [text-wrap:balance] sm:text-4xl lg:text-5xl">
                     PROTOCOL &amp; DISTRIBUTION ADMIN
                   </h1>
                 </div>
-                <div className="font-mono text-xs text-[#A1A1AA]">
+                <div className="min-w-0 max-w-full break-all font-mono text-xs text-[#A1A1AA]">
                   Admin: {account?.address}
                 </div>
               </div>
@@ -420,18 +421,20 @@ export default function AdminPage() {
                   <div className="font-mono text-xs uppercase tracking-wider text-[#C98A4B]">
                     Launch New Property / Experience / Business
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <input
                       required
+                      aria-label="Property or Venue Name"
                       value={vName}
                       onChange={(e) => setVName(e.target.value)}
                       placeholder="Property / Venue Name"
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm"
+                      className="min-h-[44px] rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-base sm:text-sm"
                     />
                     <select
+                      aria-label="Category"
                       value={vCat}
                       onChange={(e) => setVCat(e.target.value as Venue["category"])}
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm"
+                      className="min-h-[44px] rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-base sm:text-sm"
                     >
                       <option value="Hotels">Hotels</option>
                       <option value="Airbnbs">Airbnbs</option>
@@ -439,20 +442,22 @@ export default function AdminPage() {
                       <option value="Experiences">Experiences</option>
                     </select>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <input
                       required
+                      aria-label="City"
                       value={vCity}
                       onChange={(e) => setVCity(e.target.value)}
                       placeholder="City (e.g. Uluwatu)"
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm"
+                      className="min-h-[44px] rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-base sm:text-sm"
                     />
                     <input
                       required
+                      aria-label="Country"
                       value={vCountry}
                       onChange={(e) => setVCountry(e.target.value)}
                       placeholder="Country (e.g. Indonesia)"
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-sm"
+                      className="min-h-[44px] rounded-lg border border-[#27272A] bg-[#0A0A0C] px-3 py-2 text-base sm:text-sm"
                     />
                   </div>
                   <input
@@ -496,44 +501,48 @@ export default function AdminPage() {
                       />
                     </label>
                   </div>
-                  <div className="grid grid-cols-4 gap-2">
-                    <input
-                      type="number"
-                      min={1}
-                      value={vSupply}
-                      onChange={(e) => setVSupply(e.target.value)}
-                      placeholder="Max Supply"
-                      title="Max Pass Supply"
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] px-2.5 py-2 text-xs"
-                    />
-                    <input
-                      type="number"
-                      min={10}
-                      value={vCostPts}
-                      onChange={(e) => setVCostPts(e.target.value)}
-                      placeholder="Book FRACT"
-                      title="Booking Cost (FRACT)"
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] px-2.5 py-2 text-xs"
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      value={vEstMo}
-                      onChange={(e) => setVEstMo(e.target.value)}
-                      placeholder="Est/Mo"
-                      title="Approx. Points/Mo"
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] px-2.5 py-2 text-xs"
-                    />
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={vDistPct}
-                      onChange={(e) => setVDistPct(e.target.value)}
-                      placeholder="Pool %"
-                      title="Pool Distribution %"
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] px-2.5 py-2 text-xs"
-                    />
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <label className="block font-mono text-[10px] uppercase text-[#A1A1AA]">
+                      Max Supply
+                      <input
+                        type="number"
+                        min={1}
+                        value={vSupply}
+                        onChange={(e) => setVSupply(e.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-2.5 py-2 text-base tabular-nums text-[#F4F4F0] sm:text-xs"
+                      />
+                    </label>
+                    <label className="block font-mono text-[10px] uppercase text-[#A1A1AA]">
+                      Book Price
+                      <input
+                        type="number"
+                        min={1}
+                        value={vCostPts}
+                        onChange={(e) => setVCostPts(e.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-2.5 py-2 text-base tabular-nums text-[#F4F4F0] sm:text-xs"
+                      />
+                    </label>
+                    <label className="block font-mono text-[10px] uppercase text-[#A1A1AA]">
+                      Est / Mo
+                      <input
+                        type="number"
+                        min={1}
+                        value={vEstMo}
+                        onChange={(e) => setVEstMo(e.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-2.5 py-2 text-base tabular-nums text-[#F4F4F0] sm:text-xs"
+                      />
+                    </label>
+                    <label className="block font-mono text-[10px] uppercase text-[#A1A1AA]">
+                      Pool %
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={vDistPct}
+                        onChange={(e) => setVDistPct(e.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-lg border border-[#27272A] bg-[#0A0A0C] px-2.5 py-2 text-base tabular-nums text-[#F4F4F0] sm:text-xs"
+                      />
+                    </label>
                   </div>
                   <button
                     type="submit"
@@ -549,8 +558,8 @@ export default function AdminPage() {
                 <h2 className="text-2xl font-extrabold uppercase">
                   VENUE APPROVALS, SUPPLY &amp; LOYALTY DISTRIBUTION %
                 </h2>
-                <div className="mt-4 overflow-x-auto rounded-xl border border-[#27272A] bg-[#16161B]">
-                  <table className="w-full text-left text-sm">
+                <div className="mt-4 overflow-x-auto overscroll-contain rounded-xl border border-[#27272A] bg-[#16161B]">
+                  <table className="w-full min-w-[780px] text-left text-sm">
                     <thead className="border-b border-[#27272A] font-mono text-xs text-[#A1A1AA]">
                       <tr>
                         <th className="p-3.5">Venue</th>
@@ -641,7 +650,7 @@ export default function AdminPage() {
                   <form
                     onSubmit={handleSaveEditedVenue}
                     onClick={(e) => e.stopPropagation()}
-                    className="max-h-[calc(100dvh-6.5rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#C98A4B]/60 bg-[#16161B] p-6 shadow-2xl"
+                    className="max-h-[calc(100dvh-6.5rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-[#C98A4B]/60 bg-[#16161B] p-5 shadow-2xl sm:p-6"
                   >
                     <div className="flex items-center justify-between border-b border-[#27272A] pb-3">
                       <h3 className="text-xl font-extrabold uppercase">Edit Venue</h3>
@@ -659,6 +668,8 @@ export default function AdminPage() {
                       <img
                         src={editingVenue.img}
                         alt={editingVenue.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-40 w-full object-cover"
                       />
                     </div>

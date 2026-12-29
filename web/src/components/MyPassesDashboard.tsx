@@ -188,7 +188,7 @@ export function MyPassesDashboard({
               key={key}
               type="button"
               onClick={() => setRange(key)}
-              className={`relative rounded-md px-3 py-1.5 font-bold transition-colors ${
+              className={`relative min-h-[40px] rounded-md px-3 py-1.5 font-bold transition-colors ${
                 range === key
                   ? "text-[#0A0A0C]"
                   : "text-[#A1A1AA] hover:text-[#F4F4F0]"
@@ -197,7 +197,7 @@ export function MyPassesDashboard({
               {range === key && (
                 <motion.span
                   layoutId="mypasses-range-pill"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  transition={{ type: "spring", duration: 0.3, bounce: 0 }}
                   className="absolute inset-0 rounded-md bg-[#C98A4B]"
                 />
               )}
@@ -209,45 +209,45 @@ export function MyPassesDashboard({
           type="button"
           onClick={syncOnChain}
           disabled={syncing}
-          className="rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3 py-1.5 font-mono text-[11px] text-[#A1A1AA] hover:border-[#C98A4B] hover:text-[#F4F4F0] disabled:opacity-50"
+          className="min-h-[40px] rounded-lg border border-[#27272A] bg-[#16161B]/90 px-3.5 py-1.5 font-mono text-[11px] text-[#A1A1AA] transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.96] hover:border-[#C98A4B] hover:text-[#F4F4F0] disabled:opacity-50"
         >
           {syncing ? "Syncing..." : "Refresh"}
         </button>
       </div>
 
       {/* Focused KPIs */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#C98A4B]/40 bg-[#16161B]/90 p-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="min-w-0 rounded-xl border border-[#C98A4B]/40 bg-[#16161B]/90 p-4 sm:p-5">
           <div className="font-mono text-[11px] uppercase text-[#A1A1AA]">
             Unclaimed ({range})
           </div>
-          <div className="mt-1 text-3xl font-extrabold text-[#C98A4B]">
+          <div className="mt-1 truncate text-2xl font-extrabold tabular-nums text-[#C98A4B] sm:text-3xl">
             {totalEarned.toLocaleString()}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#27272A] bg-[#16161B]/85 p-5">
+        <div className="min-w-0 rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 sm:p-5">
           <div className="font-mono text-[11px] uppercase text-[#A1A1AA]">Wallet FRACT</div>
-          <div className="mt-1 text-3xl font-extrabold text-[#EBD2B4]">
+          <div className="mt-1 truncate text-2xl font-extrabold tabular-nums text-[#EBD2B4] sm:text-3xl">
             {fractBalance.toLocaleString()}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#27272A] bg-[#16161B]/85 p-5">
+        <div className="min-w-0 rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 sm:p-5">
           <div className="font-mono text-[11px] uppercase text-[#A1A1AA]">Top Venue</div>
-          <div className="mt-1 truncate text-xl font-extrabold text-[#F4F4F0]">
+          <div className="mt-1 truncate text-lg font-extrabold text-[#F4F4F0] sm:text-xl">
             {topVenue ? topVenue.venue.name : "—"}
           </div>
           {topVenue && (
-            <div className="mt-0.5 font-mono text-[10px] text-[#C98A4B]">
+            <div className="mt-0.5 truncate font-mono text-[10px] tabular-nums text-[#C98A4B]">
               {topVenue.earnedInRange} FRACT ({range})
             </div>
           )}
         </div>
 
-        <div className="rounded-xl border border-[#27272A] bg-[#16161B]/85 p-5">
+        <div className="min-w-0 rounded-xl border border-[#27272A] bg-[#16161B]/85 p-4 sm:p-5">
           <div className="font-mono text-[11px] uppercase text-[#A1A1AA]">Active Passes</div>
-          <div className="mt-1 text-3xl font-extrabold text-[#F4F4F0]">{totalPasses}</div>
+          <div className="mt-1 text-2xl font-extrabold tabular-nums text-[#F4F4F0] sm:text-3xl">{totalPasses}</div>
         </div>
       </div>
 
@@ -323,20 +323,20 @@ export function MyPassesDashboard({
                     <button
                       type="button"
                       onClick={() => onTrade(m.venue, "BUY")}
-                      className="rounded-lg bg-[#C98A4B] py-1.5 font-mono text-[10px] font-bold uppercase text-[#0A0A0C] hover:bg-[#EBD2B4]"
+                      className="min-h-[40px] rounded-lg bg-[#C98A4B] py-1.5 font-mono text-[11px] font-bold uppercase text-[#0A0A0C] transition-[background-color,transform] duration-150 ease-out active:scale-[0.96] hover:bg-[#EBD2B4]"
                     >
                       Buy More
                     </button>
                     <button
                       type="button"
                       onClick={() => onTrade(m.venue, "SELL")}
-                      className="rounded-lg border border-[#27272A] bg-[#0A0A0C] py-1.5 font-mono text-[10px] font-bold uppercase text-[#EBD2B4] hover:border-[#C98A4B]"
+                      className="min-h-[40px] rounded-lg border border-[#27272A] bg-[#0A0A0C] py-1.5 font-mono text-[11px] font-bold uppercase text-[#EBD2B4] transition-[border-color,transform] duration-150 ease-out active:scale-[0.96] hover:border-[#C98A4B]"
                     >
                       Sell
                     </button>
                     <a
                       href="/marketplace"
-                      className="flex items-center justify-center rounded-lg border border-[#27272A] bg-[#0A0A0C] py-1.5 font-mono text-[10px] font-bold uppercase text-[#F4F4F0] hover:border-[#C98A4B]"
+                      className="flex min-h-[40px] items-center justify-center rounded-lg border border-[#27272A] bg-[#0A0A0C] py-1.5 font-mono text-[11px] font-bold uppercase text-[#F4F4F0] transition-[border-color,transform] duration-150 ease-out active:scale-[0.96] hover:border-[#C98A4B]"
                     >
                       Book
                     </a>

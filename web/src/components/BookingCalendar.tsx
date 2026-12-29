@@ -122,7 +122,7 @@ export function BookingCalendar({
           type="button"
           aria-label="Previous month"
           onClick={prevMonth}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#27272A] text-sm text-[#A1A1AA] transition hover:border-[#C98A4B]/60 hover:text-[#F4F4F0]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#27272A] text-base text-[#A1A1AA] transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.96] hover:border-[#C98A4B]/60 hover:text-[#F4F4F0]"
         >
           &lsaquo;
         </button>
@@ -136,7 +136,7 @@ export function BookingCalendar({
           type="button"
           aria-label="Next month"
           onClick={nextMonth}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#27272A] text-sm text-[#A1A1AA] transition hover:border-[#C98A4B]/60 hover:text-[#F4F4F0]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#27272A] text-base text-[#A1A1AA] transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.96] hover:border-[#C98A4B]/60 hover:text-[#F4F4F0]"
         >
           &rsaquo;
         </button>
@@ -164,7 +164,7 @@ export function BookingCalendar({
           const isPast = iso < todayIso;
 
           let cellClasses =
-            "relative mx-auto flex h-9 w-full items-center justify-center rounded-lg text-xs font-medium transition";
+            "relative mx-auto flex min-h-[40px] w-full items-center justify-center rounded-lg text-xs font-medium tabular-nums transition-[background-color,color,border-color] duration-150 ease-out";
 
           if (isStart || isEnd) {
             cellClasses += " bg-[#C98A4B] font-bold text-[#0A0A0C] shadow-sm";

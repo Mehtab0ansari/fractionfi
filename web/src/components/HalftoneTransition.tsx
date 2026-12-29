@@ -11,15 +11,16 @@ function smootherstep(t: number): number {
   return x * x * x * (x * (x * 6 - 15) + 10);
 }
 
-// Interpolate #C98A4B (201,138,75) -> #0A0A0C (10,10,12) smoothly with no harsh color bands
-function dotColor(local: number): string {
-  // First 35% of dot growth carries a warm amber tint, then blends smoothly into obsidian
+// Precomputed 32-step LUT: #C98A4B -> #0A0A0C (zero string allocations per frame)
+const DOT_COLOR_LUT = Array.from({ length: 32 }, (_, i) => {
+  const local = i / 31;
   const blend = Math.max(0, Math.min(1, (local - 0.08) / 0.38));
   const r = Math.round(201 + (10 - 201) * blend);
   const g = Math.round(138 + (10 - 138) * blend);
   const b = Math.round(75 + (12 - 75) * blend);
   return `rgb(${r},${g},${b})`;
-}
+});
+const dotColor = (local: number) => DOT_COLOR_LUT[Math.min(31, Math.max(0, (local * 31) | 0))];
 
 export function HalftoneTransition() {
   const router = useRouter();
@@ -32,11 +33,12 @@ export function HalftoneTransition() {
   const waitTimerRef = useRef<number>(0);
   const maxHoldTimerRef = useRef<number>(0);
   const waitingForPathRef = useRef<string | null>(null);
-  const phaseRef = useRef<Phase>("hold");
+  const phaseRef = useRef<Phase>("in");
   const busyRef = useRef<boolean>(false);
   const holdStartedAtRef = useRef<number>(0);
   const startExitRef = useRef<(() => void) | null>(null);
-  const [phase, setPhase] = useState<Phase>("hold");
+  const [phase, setPhase] = useState<Phase>("in");
+  const [initialCurtain, setInitialCurtain] = useState<boolean>(true);
 
   const setBothPhase = (p: Phase) => {
     phaseRef.current = p;
@@ -62,10 +64,10 @@ export function HalftoneTransition() {
         maxHoldTimerRef.current = 0;
       }
       const elapsedHold = performance.now() - holdStartedAtRef.current;
-      const delay = Math.max(220, 600 - elapsedHold);
+      const delay = Math.max(120, 420 - elapsedHold);
       if (waitTimerRef.current) window.clearTimeout(waitTimerRef.current);
       waitTimerRef.current = window.setTimeout(() => {
-        startExitRef.current?.();
+        requestAnimationFrame(() => startExitRef.current?.());
       }, delay);
     }
   }, [pathname]);
@@ -76,18 +78,22 @@ export function HalftoneTransition() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-      canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(viewW * dpr));
+      canvas.height = Math.max(1, Math.floor(viewH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize);
 
     const drawDots = (progress: number, mode: "in" | "out") => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = viewW;
+      const h = viewH;
       ctx.clearRect(0, 0, w, h);
 
       // Dense, crisp editorial halftone grid
@@ -119,6 +125,31 @@ export function HalftoneTransition() {
           ctx.fill();
         }
       }
+
+      if (mode === "out") {
+        drawLogo(1);
+      }
+    };
+
+    const drawLogo = (alpha: number) => {
+      const w = viewW;
+      const h = viewH;
+      ctx.save();
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.globalAlpha = alpha;
+      const fontSize = Math.min(83.2, Math.max(44.8, w * 0.07));
+      ctx.font = `800 ${fontSize}px 'Barlow Condensed', 'Inter', system-ui, sans-serif`;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      const w1 = ctx.measureText("fraction").width;
+      const w2 = ctx.measureText("fi").width;
+      const startX = (w - (w1 + w2)) / 2;
+      const centerY = h / 2;
+      ctx.fillStyle = "#F4F4F0";
+      ctx.fillText("fraction", startX, centerY);
+      ctx.fillStyle = "#C98A4B";
+      ctx.fillText("fi", startX + w1, centerY);
+      ctx.restore();
     };
 
     const animateWave = (mode: "in" | "out", duration: number, onDone: () => void) => {
@@ -147,16 +178,35 @@ export function HalftoneTransition() {
     };
     startExitRef.current = startExit;
 
-    // Initial load: hold fractionfi curtain briefly, then ease halftone dots away
+    // Initial load: start solid black (via initialCurtain), reveal fractionfi logo, then ease halftone dots away
     drawDots(1, "in");
     holdStartedAtRef.current = performance.now();
+    const logoTimer = window.setTimeout(() => {
+      setBothPhase("hold");
+      const t0 = performance.now();
+      const fadeLogo = (now: number) => {
+        const p = Math.min(1, (now - t0) / 360);
+        drawDots(1, "in");
+        drawLogo(smootherstep(p));
+        if (p < 1 && phaseRef.current === "hold") {
+          rafRef.current = requestAnimationFrame(fadeLogo);
+        }
+      };
+      rafRef.current = requestAnimationFrame(fadeLogo);
+    }, 60);
     const introTimer = window.setTimeout(() => {
+      setInitialCurtain(false);
       startExit();
-    }, 680);
+    }, 740);
 
-    // Custom rAF eased scroll so #team, #back-globally, #faq ALWAYS glide smoothly
+    // Custom rAF eased scroll so #how-it-works, #back-globally, #faq ALWAYS glide smoothly
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const smoothScrollTo = (targetY: number, duration = 1050) => {
       if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
+      if (prefersReducedMotion) {
+        window.scrollTo(0, targetY);
+        return;
+      }
       const startY = window.scrollY;
       const diff = targetY - startY;
       if (Math.abs(diff) < 2) return;
@@ -214,11 +264,21 @@ export function HalftoneTransition() {
       busyRef.current = true;
       waitingForPathRef.current = href;
       setBothPhase("in");
+      routerRef.current.push(href);
 
-      animateWave("in", 1050, () => {
+      animateWave("in", 680, () => {
         holdStartedAtRef.current = performance.now();
         setBothPhase("hold");
-        routerRef.current.push(href);
+
+        const targetPath = href.split("?")[0].split("#")[0];
+        if (pathnameRef.current === targetPath) {
+          waitingForPathRef.current = null;
+          if (waitTimerRef.current) window.clearTimeout(waitTimerRef.current);
+          waitTimerRef.current = window.setTimeout(() => {
+            requestAnimationFrame(() => startExit());
+          }, 120);
+          return;
+        }
 
         maxHoldTimerRef.current = window.setTimeout(() => {
           waitingForPathRef.current = null;
@@ -229,6 +289,7 @@ export function HalftoneTransition() {
 
     document.addEventListener("click", onClick, true);
     return () => {
+      window.clearTimeout(logoTimer);
       window.clearTimeout(introTimer);
       if (waitTimerRef.current) window.clearTimeout(waitTimerRef.current);
       if (maxHoldTimerRef.current) window.clearTimeout(maxHoldTimerRef.current);
@@ -240,8 +301,6 @@ export function HalftoneTransition() {
     };
   }, []);
 
-  const showMark = phase === "hold";
-
   return (
     <div
       data-ht-phase={phase}
@@ -252,6 +311,7 @@ export function HalftoneTransition() {
         zIndex: 99999,
         isolation: "isolate",
         pointerEvents: "none",
+        backgroundColor: initialCurtain || phase === "hold" ? "#0A0A0C" : "transparent",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -267,24 +327,6 @@ export function HalftoneTransition() {
           zIndex: 1,
         }}
       />
-      <div
-        style={{
-          position: "relative",
-          zIndex: 2,
-          opacity: showMark ? 1 : 0,
-          transform: showMark ? "translateY(0) scale(1)" : "translateY(8px) scale(0.96)",
-          transition:
-            "opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 460ms cubic-bezier(0.22, 1, 0.36, 1)",
-          fontFamily: "'Barlow Condensed', 'Inter', system-ui, sans-serif",
-          fontWeight: 800,
-          letterSpacing: "-0.02em",
-          fontSize: "clamp(2.8rem, 7vw, 5.2rem)",
-          lineHeight: 1,
-        }}
-      >
-        <span style={{ color: "#F4F4F0" }}>fraction</span>
-        <span style={{ color: "#C98A4B" }}>fi</span>
-      </div>
     </div>
   );
 }
