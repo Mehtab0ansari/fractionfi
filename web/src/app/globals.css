@@ -1647,6 +1647,16 @@ footer::before {
   }
 }
 
+.how-intro-br {
+  display: inline;
+}
+
+@media (min-width: 769px) {
+  .how-intro-br {
+    display: none;
+  }
+}
+
 .places-halftone-sub {
   margin-top: 1.1rem;
   font-size: 0.78rem;
